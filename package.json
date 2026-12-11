@@ -1,0 +1,25 @@
+{
+  "name": "vertex-global-trade",
+  "version": "4.0.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --env-file-if-exists=.env scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "start": "node --env-file-if-exists=.env server/index.mjs",
+    "test": "node --test scripts/security.test.mjs",
+    "audit:inventory": "python scripts/audit.py",
+    "setup": "node --env-file-if-exists=.env scripts/setup.mjs",
+    "dev": "node --env-file-if-exists=.env server/index.mjs",
+    "test:admin": "node --test --test-concurrency=1 scripts/admin.test.mjs",
+    "restore": "node --env-file-if-exists=.env scripts/restore.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.14.2",
+    "sharp": "0.35.6"
+  },
+  "main": "server/index.mjs",
+  "engines": {
+    "node": ">=24.14 <25"
+  }
+}

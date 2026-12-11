@@ -1,0 +1,21 @@
+# Example only: create the vertex user and adapt paths before installation.
+[Unit]
+Description=Vertex Global website and admin
+After=network.target
+[Service]
+Type=simple
+User=vertex
+Group=vertex
+WorkingDirectory=/srv/vertex/app
+EnvironmentFile=/srv/vertex/app/.env
+ExecStart=/usr/bin/node /srv/vertex/app/server/index.mjs
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/vertex/data
+[Install]
+WantedBy=multi-user.target

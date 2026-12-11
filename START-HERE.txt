@@ -1,0 +1,25 @@
+VERTEX GLOBAL — EXPANDED WEBSITE + ADMIN — v4.0.2
+
+Nine categories / 29 listed product lines. Existing fresh onion/pomegranate routes retained.
+Read docs/EXPANDED-CATALOGUE.md before upgrading an existing installation.
+
+STOP THE OLD SERVER AND BACK UP YOUR EXISTING PROJECT FIRST.
+Keep your existing .env and data folder when copying updated project files.
+This ZIP includes no accounts, private keys or databases.
+
+With Node 24.14–24.x and Python 3 installed:
+npm ci
+npm run build
+npm run check
+npm start
+
+For a fresh installation only, run npm run setup before npm start.
+Existing successfully enrolled accounts do not need setup again.
+
+Website: http://localhost:8000/
+Admin: http://localhost:8000/admin/
+
+45 automated tests; 17 HTML pages; 15 sitemap URLs.
+Public browser search/product/enquiry-review checks recorded in docs.
+GitHub, deployment, DNS/TLS and search accounts are the NEXT stage.
+Default build remains private/noindex.

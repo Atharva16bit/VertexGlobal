@@ -1,0 +1,552 @@
+[
+  {
+    "path": ".env.example",
+    "bytes": 263,
+    "sha256": "c3a3c9cf2719087c863ca84ddd9a4768a8af6041cb35385f008de6d1e754357a"
+  },
+  {
+    "path": ".gitignore",
+    "bytes": 121,
+    "sha256": "0563094d6861b1adef69beae6d5dc4d8a3acf15bc190df415df3df1664e077f0"
+  },
+  {
+    "path": "README.md",
+    "bytes": 4735,
+    "sha256": "a966bd885dfdb611fdc39bd882bb0b36b84fbca374717ebf30524d4a3edbd0e7"
+  },
+  {
+    "path": "START-HERE.md",
+    "bytes": 631,
+    "sha256": "3b8d7d9cb88bb8b4c3cf7d4dc34dc732580dbe2eca9449ef7ae043c73492c368"
+  },
+  {
+    "path": "START-HERE.txt",
+    "bytes": 944,
+    "sha256": "a555e23e5e59b64b0d0c54aebc8d8353e1ee9a32ca83f03599524082128ee58a"
+  },
+  {
+    "path": "admin/admin.css",
+    "bytes": 6394,
+    "sha256": "7bdae1d7e39ae0d8536fdc30e65973e829e54e7ca80406a8d0ac20c1bf1ebb42"
+  },
+  {
+    "path": "admin/admin.js",
+    "bytes": 16700,
+    "sha256": "62b4cffe9038d67df8e420415b291182e7d55a26dae5c248bd06c3fd37480d4e"
+  },
+  {
+    "path": "admin/index.html",
+    "bytes": 2563,
+    "sha256": "5600d24303f8878a4fd2b82c677ba034f8b4d314a3416a8ff027542a1fd47631"
+  },
+  {
+    "path": "deploy/nginx.conf",
+    "bytes": 1272,
+    "sha256": "617247025958d6afefba8cd4caa21ff4cf1aad6ad42a14fdf066605b9b1ad9f8"
+  },
+  {
+    "path": "deploy/vertex.service",
+    "bytes": 509,
+    "sha256": "81cdf7b219bcd021f517a50ff190b9f0315ec7ef621db99fcd3033a9da574980"
+  },
+  {
+    "path": "dist/404.html",
+    "bytes": 8576,
+    "sha256": "c8926bae08390ce1216d55c69ea2a0f4acd9aad8f2143597074cefb3288f7681"
+  },
+  {
+    "path": "dist/_headers",
+    "bytes": 1461,
+    "sha256": "f2c93176197d6d73025deb100df7d658cd1a07df804a32c17c61bc0ebb75a5bd"
+  },
+  {
+    "path": "dist/about/index.html",
+    "bytes": 12157,
+    "sha256": "81bdf3579a5e498484b028ea2907013341b5381c216026ee874ebce7306fe00f"
+  },
+  {
+    "path": "dist/assets/catalog.json",
+    "bytes": 1315,
+    "sha256": "76c56a08787997b19af1e3b33b43becad9a8ee1c7c9fb6b218ed8da125b33636"
+  },
+  {
+    "path": "dist/assets/cereals.webp",
+    "bytes": 133216,
+    "sha256": "e891ef2c9de2794ffb5b18713ba6b5c1f11e4096132365d8aa694e108b4fe584"
+  },
+  {
+    "path": "dist/assets/fonts/OFL.txt",
+    "bytes": 4387,
+    "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b"
+  },
+  {
+    "path": "dist/assets/fonts/manrope-variable.woff",
+    "bytes": 67912,
+    "sha256": "30d6b1a321dc5a2e13e873c82b801a5d1131b19bf87934a0be7cf8ae9508382d"
+  },
+  {
+    "path": "dist/assets/fruit-powders.webp",
+    "bytes": 115816,
+    "sha256": "6a8d956c6ff3dfb62d64e82cc9ed86d931c7f7ec3028d0daceb301e97402906a"
+  },
+  {
+    "path": "dist/assets/fruits.webp",
+    "bytes": 93834,
+    "sha256": "31e8f7e7f048dff5a0a4cfc46678f9b5aa209da58a6e8c511d0f8caf833b0513"
+  },
+  {
+    "path": "dist/assets/handoff-art-small.webp",
+    "bytes": 51108,
+    "sha256": "366a83526837246c78efc81efd4e6898d12d56cd136b2be15d6cebf4b3f44901"
+  },
+  {
+    "path": "dist/assets/handoff-art.webp",
+    "bytes": 176738,
+    "sha256": "b20200bec02f10eacc1ad347aa2b4fd2e1ea40dd39400fff192c27f3be9f8755"
+  },
+  {
+    "path": "dist/assets/jaggery.webp",
+    "bytes": 281866,
+    "sha256": "e1812acb9e66b84d53001c214d6f8800b961ea0e52a6c042cf3ac552e796ebcc"
+  },
+  {
+    "path": "dist/assets/logo.svg",
+    "bytes": 171,
+    "sha256": "6d412aebe8245b19570b8f897f2d86c351f2224c4c1484b67d966e9c5a020e04"
+  },
+  {
+    "path": "dist/assets/millet-flours.webp",
+    "bytes": 152338,
+    "sha256": "28fb318cc226a9f496b1723f2e3d622a85d3d8519f2a77be3f587db326af1e08"
+  },
+  {
+    "path": "dist/assets/og-image.jpg",
+    "bytes": 72214,
+    "sha256": "956920ff0d6a40b1a7bd8f95350d43838a8a63e36d1b00c6e341c4ed440e9db6"
+  },
+  {
+    "path": "dist/assets/onions.webp",
+    "bytes": 146748,
+    "sha256": "ca0ef27e5f2e7aa880a93940a4a2b72f695d2431e6f5a1e037192041a2571f5e"
+  },
+  {
+    "path": "dist/assets/site.js",
+    "bytes": 21396,
+    "sha256": "888a47b4aaa92916d7a06d9251a3986fb808389989ee71f7ff3001c8a846c243"
+  },
+  {
+    "path": "dist/assets/spices.webp",
+    "bytes": 192126,
+    "sha256": "a53b2ff82c2d70492f64139c38559ae4b5da97fa136b221524c55e3e6c9f4aba"
+  },
+  {
+    "path": "dist/assets/styles.css",
+    "bytes": 42817,
+    "sha256": "2e5bff42de84dbceb2858afd0729181379d58123e51e512edfb9c7696a664037"
+  },
+  {
+    "path": "dist/assets/textiles.webp",
+    "bytes": 210272,
+    "sha256": "d8ae7ebadcc453a449389ef08b4a03936568bfd89d735166b75446cd4a995ace"
+  },
+  {
+    "path": "dist/assets/vegetable-powders.webp",
+    "bytes": 154468,
+    "sha256": "0d35d3eac3690c5b38c982b1d69f6fd7f64835c06d7adb583075afbd5b53d4c0"
+  },
+  {
+    "path": "dist/assets/vendor/ScrollTrigger.min.js",
+    "bytes": 44235,
+    "sha256": "45327f639648f7e8ea20e3789b59723cb8f6d4fcbb0024648cf65978ca323926"
+  },
+  {
+    "path": "dist/assets/vendor/gsap.min.js",
+    "bytes": 72779,
+    "sha256": "c174bfce53a729418d57a8ad8625e7247c793a22fef8e2851e3cfa3de9cd8280"
+  },
+  {
+    "path": "dist/contact/index.html",
+    "bytes": 31264,
+    "sha256": "2a033d9f6fefa6b6cc3e0e56235cfad40cc62ccb62f89681eac8a62e7818a91b"
+  },
+  {
+    "path": "dist/index.html",
+    "bytes": 27569,
+    "sha256": "8a8fd754babb7333aed022c08af714ba325be03a8ef0acffe14e646549da20aa"
+  },
+  {
+    "path": "dist/llms.txt",
+    "bytes": 3982,
+    "sha256": "fe52f7b8aad18b9debf94148c75bd64fb71f58519e44cf41573f3fe019cc3de5"
+  },
+  {
+    "path": "dist/privacy/index.html",
+    "bytes": 12197,
+    "sha256": "f9ffaabcff468338524baf7e9785207141d6f9654aacf2512388b9ab9fa18fa0"
+  },
+  {
+    "path": "dist/products/cereals/index.html",
+    "bytes": 19256,
+    "sha256": "8b760bd2826f4ba91f67970a9fab3044e66416c1c9e6eb87cb2673517bff674a"
+  },
+  {
+    "path": "dist/products/fruit-powders/index.html",
+    "bytes": 19342,
+    "sha256": "9aed992b7b4531245c08dfe990c6b737ed4a8e1ecec0f8cb4ba13ba58c328fff"
+  },
+  {
+    "path": "dist/products/fruits/index.html",
+    "bytes": 19300,
+    "sha256": "87b162497151342a7b6928e96b48e4f72732482a653cf645ff162947f8a06971"
+  },
+  {
+    "path": "dist/products/index.html",
+    "bytes": 25294,
+    "sha256": "e0107cf9c749b11fea44258a01fb9f4cbd40f110d3cdd7490f115ac2d5e0e0f5"
+  },
+  {
+    "path": "dist/products/jaggery/index.html",
+    "bytes": 19018,
+    "sha256": "92b2ea8448d306aa489bb8fa30c445df4e1f44fccc1dfd319301be34348d36af"
+  },
+  {
+    "path": "dist/products/millet-flours/index.html",
+    "bytes": 19241,
+    "sha256": "2ad22be4fce4eabc65ff22151234b138001b3e214f7fe9f477669a27b61262b7"
+  },
+  {
+    "path": "dist/products/onions/index.html",
+    "bytes": 18588,
+    "sha256": "dcf09d37ed429a9f9ecf040319058f2a3f3f48e1d240513e6e1695b61f38c7f2"
+  },
+  {
+    "path": "dist/products/spices/index.html",
+    "bytes": 18867,
+    "sha256": "6c90c88ffae2b6cd2e187d14073f54b5ba4731762dcbf4719f34235b3f773cfb"
+  },
+  {
+    "path": "dist/products/textiles/index.html",
+    "bytes": 19446,
+    "sha256": "5a340e9075422862199cf9e2d574c4db63b936fdc29b2a8932319cf56717a9fe"
+  },
+  {
+    "path": "dist/products/vegetable-powders/index.html",
+    "bytes": 19616,
+    "sha256": "711142b4fba18abf77b66268793a52f65c74e2d6535aa8e2037c618ba33f6c9b"
+  },
+  {
+    "path": "dist/quality-trade/index.html",
+    "bytes": 15996,
+    "sha256": "607b6108875d3e62454db934a014e124a478beb099643c7c823592ad1baba17e"
+  },
+  {
+    "path": "dist/robots.txt",
+    "bytes": 98,
+    "sha256": "a74a0076a142ff15794b24d13328982cf3d1cf1797cff1c56fd6db4133f4dc7c"
+  },
+  {
+    "path": "dist/sitemap.xml",
+    "bytes": 1078,
+    "sha256": "4d7216b6f470ba460ba1ba7876f54625258e1943aec5325c6c67717a12bdf13b"
+  },
+  {
+    "path": "dist/thank-you/index.html",
+    "bytes": 8930,
+    "sha256": "fc054c16020c53950174639361fa52151d6fd0a04766b310d8afc1de95957329"
+  },
+  {
+    "path": "docs/ADMIN-AND-LAUNCH.md",
+    "bytes": 8335,
+    "sha256": "afe2d34b08327fd8a767d376437c158db0e1c9ecc3266020e752f99ff59a45ba"
+  },
+  {
+    "path": "docs/EXPANDED-CATALOGUE.md",
+    "bytes": 4206,
+    "sha256": "f1d166f6acaf807e863d40fb12109c09e56929cbb90131eac5e8ff3bdc26444b"
+  },
+  {
+    "path": "docs/FILTER-FIX.md",
+    "bytes": 2247,
+    "sha256": "6d25f2ca17c8db6fb1f9ea739927124c0e8305f9b1c5280794b73b6e5d3da14e"
+  },
+  {
+    "path": "docs/FRUITS-UPDATE.md",
+    "bytes": 2307,
+    "sha256": "6f20b2ac9a79c102c606722ff490f7fd932965258605cc19e08593959d84bd40"
+  },
+  {
+    "path": "docs/MASTER-AUDIT.md",
+    "bytes": 31551,
+    "sha256": "81094b09a6aad05b21ea46ecb23a15c0643105d2ce118ab85425380a12850ac1"
+  },
+  {
+    "path": "docs/SECURITY-FINDINGS.md",
+    "bytes": 3991,
+    "sha256": "e91536fc5d6546580b34dcd9a0dd6e048d9111937ec6bca1d9b0c697e304662a"
+  },
+  {
+    "path": "docs/UX-and-discovery-audit.md",
+    "bytes": 314,
+    "sha256": "a8fc185e37a6f22ff2100eae0475210ddeb5405ae24be382e542860ebe430949"
+  },
+  {
+    "path": "docs/VertexGlobal-Audit-Checklist.html",
+    "bytes": 52408,
+    "sha256": "824da4177d276414e41bb12070842797d47f1f79285db5f5394a294ecaf7242e"
+  },
+  {
+    "path": "docs/audit-evidence.json",
+    "bytes": 10412,
+    "sha256": "1ddf9f485d67ccf5e21aa8835f9fac133c8bf49dc33e35ea3a511f62fdc6a233"
+  },
+  {
+    "path": "docs/browser-baseline-verification.json",
+    "bytes": 1220,
+    "sha256": "cdbdc6da05c0e7202e2ad319606c25b47eaa117bbb78ffdef264d727867835d2"
+  },
+  {
+    "path": "docs/browser-verification.json",
+    "bytes": 1573,
+    "sha256": "b4ca4dea8d5196d121c1e5a92563e8fd3091be986ebedc40a0719f191335d470"
+  },
+  {
+    "path": "docs/build-manifest.json",
+    "bytes": 2089,
+    "sha256": "d826950de988b08d30fa040527a90fced61c5986bd88dfe7469366e4621f9a8b"
+  },
+  {
+    "path": "docs/dependency-audit.json",
+    "bytes": 360,
+    "sha256": "c7e10bbb417abe11aad27424e3848c01821f077349098fbdd18c889a9eeefe36"
+  },
+  {
+    "path": "docs/master-checklist.csv",
+    "bytes": 29596,
+    "sha256": "a301b3de8bcdab888df53bf262ea4e314959778bfe783750dd2a9b5d09397a22"
+  },
+  {
+    "path": "docs/master-checklist.json",
+    "bytes": 43342,
+    "sha256": "d8347ae5faa041a2ae1528e791b01c602296e27195059ec777ab9699e1a02f29"
+  },
+  {
+    "path": "docs/verification-summary.json",
+    "bytes": 606,
+    "sha256": "6bf210ba3f92ce1e4a55bafd03fd627a3f9f782233a8c5aa36f5ce957ba97904"
+  },
+  {
+    "path": "docs/verification.log",
+    "bytes": 4247,
+    "sha256": "7cf9dcf85fcf33127e4d362bd2418645eaf7e0c8d5e41dd3829be4d90c9b598a"
+  },
+  {
+    "path": "package-lock.json",
+    "bytes": 20530,
+    "sha256": "d27786dbade1703d5983eb686155f00d6e3453a7c9a80b079c5ccb67db45d4a7"
+  },
+  {
+    "path": "package.json",
+    "bytes": 805,
+    "sha256": "1fefc08b4da387b2fa18e291117e91d12840f4020eee0f6b6ab9c2f1a33d4252"
+  },
+  {
+    "path": "public/assets/cereals.webp",
+    "bytes": 133216,
+    "sha256": "e891ef2c9de2794ffb5b18713ba6b5c1f11e4096132365d8aa694e108b4fe584"
+  },
+  {
+    "path": "public/assets/fonts/OFL.txt",
+    "bytes": 4387,
+    "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b"
+  },
+  {
+    "path": "public/assets/fonts/manrope-variable.woff",
+    "bytes": 67912,
+    "sha256": "30d6b1a321dc5a2e13e873c82b801a5d1131b19bf87934a0be7cf8ae9508382d"
+  },
+  {
+    "path": "public/assets/fruit-powders.webp",
+    "bytes": 115816,
+    "sha256": "6a8d956c6ff3dfb62d64e82cc9ed86d931c7f7ec3028d0daceb301e97402906a"
+  },
+  {
+    "path": "public/assets/fruits.webp",
+    "bytes": 93834,
+    "sha256": "31e8f7e7f048dff5a0a4cfc46678f9b5aa209da58a6e8c511d0f8caf833b0513"
+  },
+  {
+    "path": "public/assets/handoff-art-small.webp",
+    "bytes": 51108,
+    "sha256": "366a83526837246c78efc81efd4e6898d12d56cd136b2be15d6cebf4b3f44901"
+  },
+  {
+    "path": "public/assets/handoff-art.webp",
+    "bytes": 176738,
+    "sha256": "b20200bec02f10eacc1ad347aa2b4fd2e1ea40dd39400fff192c27f3be9f8755"
+  },
+  {
+    "path": "public/assets/jaggery.webp",
+    "bytes": 281866,
+    "sha256": "e1812acb9e66b84d53001c214d6f8800b961ea0e52a6c042cf3ac552e796ebcc"
+  },
+  {
+    "path": "public/assets/logo.svg",
+    "bytes": 171,
+    "sha256": "6d412aebe8245b19570b8f897f2d86c351f2224c4c1484b67d966e9c5a020e04"
+  },
+  {
+    "path": "public/assets/millet-flours.webp",
+    "bytes": 152338,
+    "sha256": "28fb318cc226a9f496b1723f2e3d622a85d3d8519f2a77be3f587db326af1e08"
+  },
+  {
+    "path": "public/assets/og-image.jpg",
+    "bytes": 72214,
+    "sha256": "956920ff0d6a40b1a7bd8f95350d43838a8a63e36d1b00c6e341c4ed440e9db6"
+  },
+  {
+    "path": "public/assets/onions.webp",
+    "bytes": 146748,
+    "sha256": "ca0ef27e5f2e7aa880a93940a4a2b72f695d2431e6f5a1e037192041a2571f5e"
+  },
+  {
+    "path": "public/assets/spices.webp",
+    "bytes": 192126,
+    "sha256": "a53b2ff82c2d70492f64139c38559ae4b5da97fa136b221524c55e3e6c9f4aba"
+  },
+  {
+    "path": "public/assets/textiles.webp",
+    "bytes": 210272,
+    "sha256": "d8ae7ebadcc453a449389ef08b4a03936568bfd89d735166b75446cd4a995ace"
+  },
+  {
+    "path": "public/assets/vegetable-powders.webp",
+    "bytes": 154468,
+    "sha256": "0d35d3eac3690c5b38c982b1d69f6fd7f64835c06d7adb583075afbd5b53d4c0"
+  },
+  {
+    "path": "scripts/admin.test.mjs",
+    "bytes": 15722,
+    "sha256": "6fdea9d858f138996e9c5fc2c7f6232fb45236570ba6537a9688bb80047ffb18"
+  },
+  {
+    "path": "scripts/audit.py",
+    "bytes": 4028,
+    "sha256": "ab3202bee64aeac5ae183b18cd8f6bffd5d51fb53689ae25aab85eb67a9a4d4c"
+  },
+  {
+    "path": "scripts/build.mjs",
+    "bytes": 44715,
+    "sha256": "b5b82446bae899b155f8414f6bf1b589728d021105166f023954c4c697152e85"
+  },
+  {
+    "path": "scripts/catalog.test.mjs",
+    "bytes": 8121,
+    "sha256": "734d70ae95eca5b7166ffbf74b90eedf2e7b696965133791b703c9578dae5a8e"
+  },
+  {
+    "path": "scripts/check-release.mjs",
+    "bytes": 1610,
+    "sha256": "954e7a66b2006dbc5110d7406d9563369dc8e703d64101825cec94169fcd3dd8"
+  },
+  {
+    "path": "scripts/check.mjs",
+    "bytes": 1085,
+    "sha256": "1cddc57a0bd94dbb053c6a2a2397876b2bf2a168b35bda80e2681b43b009ddfc"
+  },
+  {
+    "path": "scripts/check.py",
+    "bytes": 4652,
+    "sha256": "dc3c8c9e69b94e143ba7c86efe63cb288abe6448feb6175bd898f69e8cd06ac6"
+  },
+  {
+    "path": "scripts/make-audit-report.py",
+    "bytes": 13144,
+    "sha256": "0c2fe66c1a84b6f5d756e7501fb1d5d808cd0ac4aacf69381ac28036d3ad8866"
+  },
+  {
+    "path": "scripts/restore.mjs",
+    "bytes": 827,
+    "sha256": "191bac54c282316392b236f2d877f4ecb3841823125083d9e7dfc510864d4eb3"
+  },
+  {
+    "path": "scripts/security.test.mjs",
+    "bytes": 3896,
+    "sha256": "21961c7fe1823e8b46a09aac1c22b535533f1be8f2412ffddd8bc748452fc7a6"
+  },
+  {
+    "path": "scripts/serve.mjs",
+    "bytes": 3235,
+    "sha256": "624e5d58d1b9389e495959aa97474bff077b1d8ba81f734c901a7bda3450b8fd"
+  },
+  {
+    "path": "scripts/setup.mjs",
+    "bytes": 4111,
+    "sha256": "d1501ec6cadb81bad6b8e9021b08d5c5268f3caa055ac04841d2cb6342fe5627"
+  },
+  {
+    "path": "server/app.mjs",
+    "bytes": 22194,
+    "sha256": "773ab7159b71c861deafa83152b28ad1ea4b53763cadb2e6c989b314f578a7ed"
+  },
+  {
+    "path": "server/backup.mjs",
+    "bytes": 2196,
+    "sha256": "c67c5b6b6069ebe493e9442e8ff339b2c5d2623d5e04da20a37f34888d92df35"
+  },
+  {
+    "path": "server/catalog-migration.mjs",
+    "bytes": 993,
+    "sha256": "ba7aad519a20f8749a6260fd999a75e64e3ae6e215d5a6859fe2703911f2ba48"
+  },
+  {
+    "path": "server/config.mjs",
+    "bytes": 1110,
+    "sha256": "9e563220ded7c33addcd012663d1ec70969a64b753a61d2c609d6c46feec832a"
+  },
+  {
+    "path": "server/content.mjs",
+    "bytes": 4397,
+    "sha256": "bd5f731693f5c7511be85261b7f83e7c20fd9ba1bdd0670c76e27023affeae55"
+  },
+  {
+    "path": "server/index.mjs",
+    "bytes": 998,
+    "sha256": "e38f662dde24b4833942563c68270f932b4c3f6c4cd33c88933dbac46dbe4555"
+  },
+  {
+    "path": "server/security.mjs",
+    "bytes": 3657,
+    "sha256": "808964dc0e4b613ec07b09125aefd086ffd8e7f27e99a4e5ee094c3954208b80"
+  },
+  {
+    "path": "server/store.mjs",
+    "bytes": 2798,
+    "sha256": "20b945051bd0054556daa70d2c0253910529c696e82c4f5b57acf12d09911901"
+  },
+  {
+    "path": "src/catalog.mjs",
+    "bytes": 21332,
+    "sha256": "b148b7721979c41f3b5bf1d1e209e173bc3a491cd15e7e7c94e41cbebd91f374"
+  },
+  {
+    "path": "src/enquiry-security.js",
+    "bytes": 996,
+    "sha256": "6d25980c6b6194b89032490a65457ead0f2a68f681304750b869092e463a78c4"
+  },
+  {
+    "path": "src/enquiry-submit.js",
+    "bytes": 2722,
+    "sha256": "0c48073685ce98f4772af84dc2cd2abd2e453c12735bd22ffcb97677b6499c7c"
+  },
+  {
+    "path": "src/site.js",
+    "bytes": 16338,
+    "sha256": "7d8e729fd51c16e87a6adaca10800a63c57abaec827cde936f09ac697c70e1b1"
+  },
+  {
+    "path": "src/styles.css",
+    "bytes": 42817,
+    "sha256": "2e5bff42de84dbceb2858afd0729181379d58123e51e512edfb9c7696a664037"
+  }
+]

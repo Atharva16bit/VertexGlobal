@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-11",
+  "release": "4.0.2",
+  "browser": "Cloud Chrome",
+  "verified": [
+    "Nine category cards and initial HTML product lists",
+    "Search moringa returned Vegetable Powders only",
+    "Vegetable Powders page displays all five listed powders",
+    "Moringa enquiry link selects Vegetable Powders and prefills Moringa powder",
+    "Dummy local 1.25 metric-tonne enquiry prepares the correct message; no submission or external message sent",
+    "Static handoff hero and wrapped nine-category homepage navigation",
+    "Desktop product page width 1348px within 1363px viewport; no completed image failures observed",
+    "All nine category filters clicked individually; each returned exactly one matching card with computed opacity 1, display block and nonzero height",
+    "Fruit Powders card visually visible after filtering",
+    "Reset filters, no-match empty state and guava search recovery passed",
+    "New site.js?v=4.0.1 asset URL verified",
+    "Rebuilt footer with nine product links, phone/enquiry/WhatsApp/privacy destinations verified from DOM",
+    "Desktop footer has no page overflow; navigation link heights at least 44px and keyboard focus visible"
+  ],
+  "not_performed": [
+    "Authenticated admin browser acceptance (API workflows tested)",
+    "Physical mobile-device and complete accessibility audit",
+    "Production hosting/DNS/TLS tests",
+    "Search Console/Bing and live CWV"
+  ],
+  "preview_issue": "Local preview host/port configuration corrected; production protections were not disabled",
+  "external_submissions": 0
+}

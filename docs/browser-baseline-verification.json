@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-04",
+  "browser": "Cloud Chrome",
+  "desktop": [
+    "Empty enquiry shows six linked errors",
+    "Negative quantity rejected",
+    "1.25 quantity accepted",
+    "Script-like message rendered with textContent; no img element created",
+    "Prepared message explicitly says nothing sent",
+    "Clear draft dialog and confirmed clear work",
+    "ArrowRight activates Specifications tab",
+    "Checklist search llms shows one item",
+    "Checklist Pending filter shows 16 items"
+  ],
+  "mobile": {
+    "iframe_width": 390,
+    "content_width": 375,
+    "scroll_width_home": 375,
+    "scroll_width_contact": 375,
+    "label_font_px": 14,
+    "hero_loaded": true,
+    "replay_controls": 0
+  },
+  "javascript_disabled_fixture": {
+    "enhanced_class": false,
+    "hero_h1_present": true,
+    "five_category_links_present": true
+  },
+  "not_performed": [
+    "Physical-device testing",
+    "Full screen-reader/WCAG audit",
+    "OS-level reduced-motion emulation",
+    "Final-domain HTTPS/header verification",
+    "Live Core Web Vitals",
+    "Google/Bing account verification"
+  ],
+  "enquiries_sent": 0,
+  "scope": "Prior audited public baseline; these checks were not repeated for authenticated admin."
+}

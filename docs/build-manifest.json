@@ -1,0 +1,77 @@
+{
+  "codeVersion": "4.0.2",
+  "origin": "https://vertexglobals.in",
+  "public": false,
+  "pages": [
+    {
+      "path": "/thank-you/",
+      "title": "Enquiry Confirmation | Vertex Global"
+    },
+    {
+      "path": "/",
+      "title": "Vertex Global | Import–Export & Sourcing from India"
+    },
+    {
+      "path": "/products/",
+      "title": "Agricultural Products & Textiles | Vertex Global"
+    },
+    {
+      "path": "/products/onions/",
+      "title": "Onions Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/products/fruits/",
+      "title": "Fruits Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/products/cereals/",
+      "title": "Cereals Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/products/vegetable-powders/",
+      "title": "Vegetable Powders Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/products/fruit-powders/",
+      "title": "Fruit Powders Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/products/jaggery/",
+      "title": "Jaggery Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/products/millet-flours/",
+      "title": "Millet Flours Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/products/spices/",
+      "title": "Spices Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/products/textiles/",
+      "title": "Textiles & Linen Sourcing & Trade Enquiries | Vertex Global"
+    },
+    {
+      "path": "/quality-trade/",
+      "title": "Quality Requirements & Trade Guide | Vertex Global"
+    },
+    {
+      "path": "/about/",
+      "title": "About Vertex Global | Pune Import–Export Business"
+    },
+    {
+      "path": "/contact/",
+      "title": "Request a Trade Quote | Contact Vertex Global"
+    },
+    {
+      "path": "/privacy/",
+      "title": "Privacy & Website Terms | Vertex Global"
+    },
+    {
+      "path": "/404.html",
+      "title": "Page Not Found | Vertex Global"
+    }
+  ],
+  "generatedAt": "2026-12-11T06:47:36.232Z",
+  "contentRevision": 0
+}

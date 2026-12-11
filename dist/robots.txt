@@ -1,0 +1,3 @@
+# Private review build. Enable indexing only after final-domain launch.
+User-agent: *
+Disallow: /

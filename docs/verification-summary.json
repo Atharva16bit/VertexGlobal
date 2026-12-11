@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-11",
+  "release": "4.0.2",
+  "node": "24.22.3",
+  "automated_tests": 45,
+  "public_tests": 10,
+  "admin_tests": 25,
+  "failures": 0,
+  "generated_pages": 17,
+  "sitemap_urls": 15,
+  "dependency_vulnerabilities": 0,
+  "private_build": true,
+  "domain": "https://vertexglobals.in",
+  "interactive_cli_setup": "passed in disposable environment",
+  "production_proxy_cookie_session_tests": "local simulation only",
+  "live_deployment": false,
+  "external_account_changes": false,
+  "authenticated_admin_browser_acceptance": "pending",
+  "catalog_upgrade_tests": 10,
+  "category_count": 9
+}

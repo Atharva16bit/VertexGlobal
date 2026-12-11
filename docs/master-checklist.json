@@ -1,0 +1,1010 @@
+[
+  {
+    "group": "SEO and AI discovery",
+    "item": "Unique page titles",
+    "status": "Implemented",
+    "evidence": "17 distinct titles, all under 60 characters; docs/audit-evidence.json.",
+    "next_step": "Google may rewrite or truncate titles; 60 is a writing target, not a rule.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Unique meta descriptions",
+    "status": "Implemented",
+    "evidence": "17 distinct non-empty descriptions in initial HTML.",
+    "next_step": "Search engines choose the displayed snippet.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "XML sitemap",
+    "status": "Implemented",
+    "evidence": "Generated sitemap has 15 content routes with https://vertexglobals.in origin; receipt/admin/404 excluded.",
+    "next_step": "Submit after the final public deployment.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "robots.txt",
+    "status": "Partial",
+    "evidence": "Private build disallows crawling; public build emits Allow and a sitemap URL. Both build modes tested.",
+    "next_step": "Keep private now; enable public release only at launch.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "One H1 and H2 hierarchy",
+    "status": "Implemented",
+    "evidence": "Each of 17 pages has exactly one H1; meaningful H2 sections exist.",
+    "next_step": "Maintain hierarchy when admin-editable content is added.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Image alternative text",
+    "status": "Implemented",
+    "evidence": "All images have alt attributes; decorative imagery uses empty alt.",
+    "next_step": "Human review still needed for future images.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Clean URLs and native links",
+    "status": "Implemented",
+    "evidence": "Real /products/category/ HTML pages; native href links.",
+    "next_step": "Final host must preserve directory redirects and genuine 404s.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Server-rendered content",
+    "status": "Implemented",
+    "evidence": "SSG emits full HTML; admin publication rebuilds and atomically activates a content version.",
+    "next_step": "No per-request SSR needed for current catalogue; static content still requires public deployment.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Open Graph and Twitter cards",
+    "status": "Partial",
+    "evidence": "Title, description, URL and 1200x630 shared image metadata in initial HTML.",
+    "next_step": "Test previews on final public URLs; private authentication prevents external preview bots.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Canonical tags",
+    "status": "Implemented",
+    "evidence": "Absolute canonicals use https://vertexglobals.in; product filters canonicalize to catalogue.",
+    "next_step": "Verify the same URLs and redirects on the live host.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Responsive mobile layout",
+    "status": "Partial",
+    "evidence": "Responsive CSS; mobile viewport checks recorded below.",
+    "next_step": "Physical devices, zoom and full accessibility review remain.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Google Search Console",
+    "status": "Pending",
+    "evidence": "No property verification or submission performed in this task.",
+    "next_step": "After final hosting: verify ownership, submit sitemap, inspect URLs and monitor reports.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Core Web Vitals",
+    "status": "Unverified",
+    "evidence": "Image dimensions, eager hero, lazy secondary images and local compressed font are implemented.",
+    "next_step": "Measure deployed site: LCP <=2.5s, INP <=200ms, CLS <=0.1 at p75. No field pass claimed.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Orphan content routes",
+    "status": "Implemented",
+    "evidence": "Local link-graph traversal from / reaches every content route; 404 intentionally excluded.",
+    "next_step": "Repeat after future page changes.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Schema markup",
+    "status": "Implemented",
+    "evidence": "Organization, WebSite, appropriate WebPage types, BreadcrumbList and ItemList JSON-LD parses. CSP hashes cover each block.",
+    "next_step": "Validate semantics with Google/Schema tools after launch; no rich-result guarantee.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Original and useful content",
+    "status": "Partial",
+    "evidence": "Category-specific buyer briefs, specification checklists and honest FAQ copy.",
+    "next_step": "Business must approve availability, evidence, examples and real photography; not an expert-certified trade manual.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Quality backlinks",
+    "status": "Pending",
+    "evidence": "No outreach, purchased links or fabricated mentions performed.",
+    "next_step": "Earn relevant links from legitimate partners and directories.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Broken local links and custom 404",
+    "status": "Implemented",
+    "evidence": "No broken local references. npm start returns actual HTTP 404 with helpful page.",
+    "next_step": "Repeat on final host and monitor Search Console.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Crawlable JavaScript/content",
+    "status": "Implemented",
+    "evidence": "Core content is full HTML; GSAP and scripts served locally with ordered defer.",
+    "next_step": "Indexing remains intentionally disabled during private review.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Keyword cannibalization",
+    "status": "Partial",
+    "evidence": "One distinct detail page per category, broad catalogue and separate trade guide.",
+    "next_step": "Validate query overlap using post-launch Search Console data.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Author bios / business accountability",
+    "status": "Partial",
+    "evidence": "Business identity, proprietor contact and guide publisher/date are visible.",
+    "next_step": "No fictional expert credentials; approve an accurate author/reviewer bio if publishing expert articles.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Titles under 60 characters",
+    "status": "Implemented",
+    "evidence": "All current titles fit this editorial target.",
+    "next_step": "Google has no strict 60-character title limit.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Thin content consolidation",
+    "status": "Partial",
+    "evidence": "No duplicate city doorway pages; category pages answer distinct specification questions.",
+    "next_step": "Do not pad copy or merge useful categories solely to reach a word count; review actual buyer needs.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Compressed images",
+    "status": "Implemented",
+    "evidence": "Category WebPs below 300KB; fruit/hero/social imagery regenerated and optimized in v4.0.2. See current audit-evidence.json.",
+    "next_step": "Recheck future uploads and responsive image opportunities.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Search intent",
+    "status": "Partial",
+    "evidence": "Copy targets B2B bulk sourcing and trade requirements; no invented retail checkout.",
+    "next_step": "Business approval and actual query/customer research still needed.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Low-competition keywords",
+    "status": "Pending",
+    "evidence": "No volume, competition or keyword-tool evidence collected.",
+    "next_step": "Research target countries and product-specific commercial queries; do not label keywords low-competition without data.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Preview URLs not indexed",
+    "status": "Partial",
+    "evidence": "HTML noindex, robots disallow and X-Robots-Tag configured for private output.",
+    "next_step": "Require access control on any preview host; robots.txt is not authentication.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "www / non-www and HTTP / HTTPS consolidation",
+    "status": "Partial",
+    "evidence": "Final domain configured; production host/HTTPS checks and example Nginx canonical redirects supplied.",
+    "next_step": "Provision actual DNS/TLS and verify redirect chains on both names.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "AI crawler access",
+    "status": "Partial",
+    "evidence": "Private build blocks all crawlers; public robots permits general crawling.",
+    "next_step": "Decide crawler policy at launch; bot access does not guarantee AI citation.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "llms.txt",
+    "status": "Implemented",
+    "evidence": "Generated summary includes all nine categories, real page URLs and accuracy notes; public/private origin tests pass.",
+    "next_step": "Optional convenience file. Google does not use it for ranking or AI-search eligibility.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "AEO / GEO / AIO foundations",
+    "status": "Partial",
+    "evidence": "Readable HTML, plain answers, clear entity details and consistent product information.",
+    "next_step": "Public discovery, trustworthy content and external evidence still required; no special certification or ranking guarantee.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "SXO / enquiry journey",
+    "status": "Partial",
+    "evidence": "Local review remains separate from explicit server submission; encrypted owner inbox and receipt endpoint covered by API tests.",
+    "next_step": "Run actual buyer usability, production delivery and conversion checks; no email notifications configured.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Bing Webmaster Tools",
+    "status": "Pending",
+    "evidence": "Not verified or submitted.",
+    "next_step": "Verify the final property and submit the final sitemap; do not fabricate verification tokens.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Search Console fixes",
+    "status": "Pending",
+    "evidence": "No account reports inspected.",
+    "next_step": "Cannot mark coverage, indexing or performance fixes complete without real reports.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "SEO and AI discovery",
+    "item": "Empty HTML, starter titles and lorem ipsum",
+    "status": "Implemented",
+    "evidence": "Full HTML; no Vite starter title or lorem ipsum in output.",
+    "next_step": "Keep checks running after edits.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "30 security checks",
+    "item": "01. Broken access control",
+    "status": "Implemented",
+    "evidence": "Server checks owner/editor permissions on every admin API; anonymous/direct requests tested.",
+    "next_step": "Retest on deployed host and after future permission changes.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "02. IDOR / BOLA",
+    "status": "Implemented",
+    "evidence": "Owner-only enquiry list and individual IDs; editor and anonymous direct ID requests rejected in tests.",
+    "next_step": "Single company: all owners share the inbox; there are no customer accounts.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "03. Exposed API keys",
+    "status": "Partial",
+    "evidence": "No real credentials/accounts/data shipped; .env excluded. Source/build pattern scan and packaging inventory supplied.",
+    "next_step": "Scan eventual Git history, hosting configuration and third-party services; rotate any leaks.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "04. Price manipulation",
+    "status": "Not applicable",
+    "evidence": "No pricing engine or checkout.",
+    "next_step": "If pricing is added, compute it from trusted server data.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "05. Negative quantity exploit",
+    "status": "Implemented",
+    "evidence": "Server and client reject non-positive/invalid quantities; server validates allowed product units and decimal bounds.",
+    "next_step": "Maintain shared business rules if quantity/unit options change.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "06. Fake payment",
+    "status": "Not applicable",
+    "evidence": "No payment processing, orders or paid state.",
+    "next_step": "If added, verify provider webhooks and payment amounts server-side.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "07. Coupon and reward abuse",
+    "status": "Not applicable",
+    "evidence": "No coupons or rewards.",
+    "next_step": "If introduced, enforce atomic redemption and usage limits.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "08. Privilege escalation",
+    "status": "Implemented",
+    "evidence": "Roles assigned through trusted CLI only; request-field allowlists and editor denial tests cover owner actions.",
+    "next_step": "Protect server/CLI access and review staff roles operationally.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "09. Authentication / OTP bypass",
+    "status": "Implemented",
+    "evidence": "Scrypt password plus mandatory RFC6238 authenticator; generic failure, replay guard and rate limits tested.",
+    "next_step": "Secure CLI account recovery and host time synchronization; no external identity service configured.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "10. Prompt injection",
+    "status": "Not applicable",
+    "evidence": "No AI chatbot, retrieval system or agent tools inside this website.",
+    "next_step": "If added, isolate untrusted content and restrict tool permissions.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "11. Cross-site scripting",
+    "status": "Implemented",
+    "evidence": "Admin/public content rendered with escaping or textContent; stored malicious spec is escaped during publication; CSP supplied.",
+    "next_step": "Final-host CSP enforcement, broader penetration testing and future sinks require review.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "12. Malicious file upload",
+    "status": "Implemented",
+    "evidence": "Authenticated uploads capped at 5MB/16MP, decoded, metadata stripped and WebP re-encoded; spoof/oversize tests pass.",
+    "next_step": "Monitor disk capacity and production native sharp support; only still raster photos supported.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "13. Environment variable exposure",
+    "status": "Partial",
+    "evidence": "Private .env created by setup and excluded from package; backend never serves project root.",
+    "next_step": "Protect production env/secret access and Windows ACLs; inspect hosting settings.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "14. SQL / NoSQL injection",
+    "status": "Implemented",
+    "evidence": "SQLite SQL statements are parameterized; input schemas reject extra fields; no client-controlled SQL fragments.",
+    "next_step": "Continue review for new queries; this is not a full penetration test.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "15. JWT vulnerabilities",
+    "status": "Not applicable",
+    "evidence": "No application JWT tokens.",
+    "next_step": "If used later, validate algorithm, issuer, audience, signature, expiry and rotation.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "16. Rate limits and DoS",
+    "status": "Partial",
+    "evidence": "Persistent SQLite limits for login/account, enquiry, admin, uploads and publish; one hash/image task at once; bounded HTTP timeouts.",
+    "next_step": "Configure edge limits, capacity and monitoring; distributed DDoS protection is not provided.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "17. Row-level security",
+    "status": "Not applicable",
+    "evidence": "SQLite has no database RLS layer. Single-business owner/editor permissions are enforced by the server API.",
+    "next_step": "A future multi-tenant design requires ownership policies and cross-tenant tests.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "18. Predictable security tokens",
+    "status": "Implemented",
+    "evidence": "Crypto-random session/CSRF/receipt tokens, hashed session tokens, signed expiring public form tokens; no sequential lead IDs.",
+    "next_step": "Protect DATA_KEY and TLS; tokens do not replace authorization.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "19. CSRF",
+    "status": "Implemented",
+    "evidence": "Exact origin, same-site cookies and CSRF checks on admin writes; signed double-submit token for public enquiries. Negative tests pass.",
+    "next_step": "Recheck any reverse proxy, cross-origin UI or future auth changes.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "20. CORS misconfiguration",
+    "status": "Implemented",
+    "evidence": "Same-origin application only; no permissive Access-Control-Allow-Origin response; cross-origin writes rejected.",
+    "next_step": "Do not add wildcard credentials support; CORS is not authentication.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "21. SSRF",
+    "status": "Not applicable",
+    "evidence": "No server fetches user-provided URLs.",
+    "next_step": "If imports/webhooks added, restrict destinations and redirects.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "22. Session management",
+    "status": "Implemented",
+    "evidence": "HttpOnly/SameSite cookie, production Secure, 30-minute idle/8-hour absolute expiry, server logout and reset invalidation.",
+    "next_step": "Verify production TLS/cookies; sessions are single-instance and no browser token storage is used.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "23. OAuth / SSO",
+    "status": "Not applicable",
+    "evidence": "No OAuth/SSO integration; local password + authenticator is used.",
+    "next_step": "If added, validate provider flow, callbacks and account-linking boundaries.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "24. Prototype pollution",
+    "status": "Implemented",
+    "evidence": "Strict request-field allowlists and explicit product/SEO selection; no recursive merge of arbitrary input. Extra fields tested.",
+    "next_step": "Recheck future merge utilities or new input formats.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "25. Regular expression DoS",
+    "status": "Partial",
+    "evidence": "Bounded bodies/fields, simple bounded validation expressions and server timeouts; no arbitrary regular expressions accepted.",
+    "next_step": "Load-test realistic traffic and actual hosting limits.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "26. WebSocket hijacking",
+    "status": "Not applicable",
+    "evidence": "No WebSocket service.",
+    "next_step": "If introduced, enforce origin, session and channel authorization.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "27. Server-side template injection",
+    "status": "Implemented",
+    "evidence": "Editable strings remain data and are escaped; no eval or user-supplied templates. Publication injection regression passes.",
+    "next_step": "Review every future template sink; no untrusted template execution allowed.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "28. Dependency vulnerabilities",
+    "status": "Implemented",
+    "evidence": "npm audit: zero known vulnerabilities in current locked dependency set on 4 Dec 2026.",
+    "next_step": "Repeat before release; zero known issues is not proof of complete security.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "29. Mass assignment",
+    "status": "Implemented",
+    "evidence": "Explicit top-level/nested schemas and protected role/status/revision behavior; injected privileged fields rejected in API tests.",
+    "next_step": "Maintain allowlists for new writable models.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "30 security checks",
+    "item": "30. Security misconfiguration",
+    "status": "Partial",
+    "evidence": "Headers, proxy/host/origin checks, no public database/source, private config and bounded timeouts implemented.",
+    "next_step": "Final-host configuration, permissions, TLS and independent security review still needed.",
+    "source": "Pasted markdown(8).md"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Keep secrets out of GitHub",
+    "status": "Partial",
+    "evidence": ".gitignore excludes .env/data/backups; final archive has no account or production key.",
+    "next_step": "Enable repository secret scanning and review history when connecting Git.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Secure login / protected admin routes",
+    "status": "Implemented",
+    "evidence": "Password + authenticator, cookie sessions and server authorization implemented. The public login shell itself is not secret.",
+    "next_step": "Deploy behind HTTPS and perform authenticated browser usability/security review.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Users see only their own data",
+    "status": "Partial",
+    "evidence": "Editors cannot read company enquiries; all owners can. No customer accounts or multi-tenant ownership model exists.",
+    "next_step": "Approve which staff are owners; use tenant/record ownership if customers are introduced.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Login rate limiting",
+    "status": "Implemented",
+    "evidence": "Persisted IP/account attempt buckets, Retry-After and concurrent hash guard; 429 tested independently of UI.",
+    "next_step": "Add monitoring/edge protection and test legitimate recovery after lockout.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Password hashing",
+    "status": "Implemented",
+    "evidence": "Salted Node scrypt N=131072/r=8/p=1, 14\u2013128 character setup passwords; verify/wrong-password tests pass.",
+    "next_step": "Keep supported Node runtime and protect trusted setup access.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Daily backups",
+    "status": "Partial",
+    "evidence": "Encrypted local backup on startup/hourly check once 24h old; manual owner backup; restore/integrity/files tests pass.",
+    "next_step": "Configure offsite copies, retention, alerts and host restore drill. Scheduler needs a running process.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Hide internal errors / disable debug",
+    "status": "Partial",
+    "evidence": "Generic public 500s, no backend source exposed by static server; private audit events avoid lead/password content.",
+    "next_step": "Verify production logging, retention and debug settings on actual host.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Remove unused code",
+    "status": "Partial",
+    "evidence": "Rejected ripple/unfurl scripts and replay control removed; compressed local font replaces larger TTF.",
+    "next_step": "Further dead CSS cleanup should follow visual regression checks; not claimed complete.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "HTTPS",
+    "status": "Partial",
+    "evidence": "Production requires TLS or exact trusted HTTPS proxy; Secure cookies/HSTS and proxy example supplied.",
+    "next_step": "Provision and verify real certificates, firewall and forwarding on vertexglobals.in.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Lock down database",
+    "status": "Partial",
+    "evidence": "Private persistent data path, Unix directory0700/database0600, parameterized SQLite and encrypted lead/TOTP fields.",
+    "next_step": "Provision actual host/Windows ACLs, volume encryption and disk access; no database RLS claimed.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Security image extras",
+    "item": "Run security audit",
+    "status": "Partial",
+    "evidence": "45 automated tests plus release/HTML checks and source/dependency scan. Auth, roles, upload, publish and restore tested.",
+    "next_step": "Full penetration test, live host/config review and authenticated browser usability remain.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "1. Custom 404",
+    "status": "Implemented",
+    "evidence": "404 document exists and local Node server returns 404.",
+    "next_step": "Confirm final host does not return a soft 200.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "2. Unique title per page",
+    "status": "Implemented",
+    "evidence": "Initial HTML titles checked.",
+    "next_step": "See page inventory.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "3. Meta descriptions",
+    "status": "Implemented",
+    "evidence": "Unique descriptions checked.",
+    "next_step": "Business review before launch.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "4. Share preview image",
+    "status": "Partial",
+    "evidence": "1200x630 OG image and Twitter metadata exist.",
+    "next_step": "Test real public social previews.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "5. Alt text",
+    "status": "Implemented",
+    "evidence": "Alt attributes exist on all images.",
+    "next_step": "Do not stuff keywords.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "6. Internal links",
+    "status": "Implemented",
+    "evidence": "Link graph reaches all content pages.",
+    "next_step": "Recheck after admin edits.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "7. Sitemap submitted",
+    "status": "Partial",
+    "evidence": "Sitemap generated and validated, not submitted.",
+    "next_step": "Search Console/Bing submission after domain verification.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "8. robots checked",
+    "status": "Partial",
+    "evidence": "Private disallow deliberately retained; public release tested.",
+    "next_step": "Switch only for final launch.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "9. HTTPS everywhere",
+    "status": "Pending",
+    "evidence": "Final domain/TLS not configured in this task.",
+    "next_step": "Verify certificate, mixed content and redirects.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "10. Form spam protection",
+    "status": "Partial",
+    "evidence": "Honeypot, signed form token/min-age, strict server validation and IP rate limits; abuse cases tested.",
+    "next_step": "Monitor actual abuse; add suitable edge protection if necessary. No CAPTCHA/service configured.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "11. Thank-you page",
+    "status": "Implemented",
+    "evidence": "/thank-you/ confirms only a recent accepted server receipt; endpoint returns reference only and requires cookie.",
+    "next_step": "Noindex and sitemap exclusion retained; direct visit does not imply submission.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "12. GA4 / consent / conversion tracking",
+    "status": "Pending",
+    "evidence": "No analytics scripts or measurement ID configured.",
+    "next_step": "Decide analytics scope and consent requirements; track successful backend acceptance, not mere button clicks.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "13. Privacy policy",
+    "status": "Partial",
+    "evidence": "Text now describes optional encrypted website inbox vs local review/WhatsApp; access and retention limits disclosed.",
+    "next_step": "Owner/legal review, retention schedule and any required rights process before collecting real data.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "14. FAQ section",
+    "status": "Implemented",
+    "evidence": "Visible product and trade FAQs in HTML.",
+    "next_step": "Business must confirm answers; no FAQ rich-result promise.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "15 launch-PDF items",
+    "item": "15. Real reviews",
+    "status": "Pending",
+    "evidence": "No verified testimonials supplied or invented.",
+    "next_step": "Collect genuine customer permission and exact wording; omit until available.",
+    "source": "WhatsApp PDF: launch checklist, pages 1-8"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Visibility of system status",
+    "status": "Partial",
+    "evidence": "Saving, publishing and submit controls show pending/success/error; saved draft and published release are distinguished.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Match with the real world",
+    "status": "Partial",
+    "evidence": "Product names, category-specific units, packing and destination terminology.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "User control and freedom",
+    "status": "Partial",
+    "evidence": "Edit/clear enquiry, logout, unsaved-change warning, draft-before-publish and owner content rollback.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Consistency and standards",
+    "status": "Partial",
+    "evidence": "Shared navigation, buttons, labels and real routes; native controls.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Error prevention",
+    "status": "Partial",
+    "evidence": "Client/server validation, upload limits, revision conflicts and publish/rollback confirmation.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Recognition rather than recall",
+    "status": "Partial",
+    "evidence": "Selected categories, quantity fields and requirement summary remain visible.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Flexibility and efficiency",
+    "status": "Partial",
+    "evidence": "Keyboard-operable tabs, saved drafts, search/filter and direct contact alternatives.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Aesthetic and minimalist design",
+    "status": "Partial",
+    "evidence": "No splash loader, no replay button, no fabric loop or scroll-led experiment.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Recognize, diagnose and recover from errors",
+    "status": "Partial",
+    "evidence": "Error summary links to actual field IDs; inline messages and editable input.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "10 Nielsen heuristics",
+    "item": "Help and documentation",
+    "status": "Partial",
+    "evidence": "Trade FAQs, form guidance, admin Operations and README/launch/recovery instructions.",
+    "next_step": "Code-level review only; actual buyer, authenticated admin, keyboard/screen-reader usability acceptance remains.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Squash and stretch",
+    "status": "Not applicable",
+    "evidence": "No character/cloth physics in scope.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Anticipation / wind-up",
+    "status": "Not applicable",
+    "evidence": "No elaborate entrance sequence.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Pose to pose",
+    "status": "Not applicable",
+    "evidence": "No keyframe character artwork.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Follow through",
+    "status": "Not applicable",
+    "evidence": "No independently layered fabric or products.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Moving in arcs",
+    "status": "Not applicable",
+    "evidence": "No moving physical objects.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Secondary action",
+    "status": "Not applicable",
+    "evidence": "No decorative secondary loop.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Exaggerated feedback",
+    "status": "Not applicable",
+    "evidence": "Clear text and checkmark used instead of large motion.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Solid drawing in 3D",
+    "status": "Not applicable",
+    "evidence": "No 3D scene.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Frequency of use",
+    "status": "Not applicable",
+    "evidence": "This B2B site is not a repetitive high-frequency application; no frequency study available.",
+    "next_step": "Not a universal website requirement; add only when it improves a real task.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Staging the focus",
+    "status": "Partial",
+    "evidence": "Hero copy and primary enquiry/product CTAs establish hierarchy.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Slow in / slow out",
+    "status": "Partial",
+    "evidence": "Existing short section reveals use easing; reduced motion disables movement.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Snappy timing",
+    "status": "Partial",
+    "evidence": "No artificial waiting or splash loader; local enquiry feedback is immediate.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Overall appeal",
+    "status": "Partial",
+    "evidence": "Visual direction remains subject to business approval; prior motion experiments rejected.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Fitts law",
+    "status": "Partial",
+    "evidence": "Larger task controls and labels; major buttons minimum 44px.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Bigger hit areas",
+    "status": "Partial",
+    "evidence": "Task buttons and inputs minimum 44px; labels expand checkbox target.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Hick law",
+    "status": "Partial",
+    "evidence": "Nine grouped category choices, clear main CTAs and progressive enquiry fields.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Miller law",
+    "status": "Partial",
+    "evidence": "Information grouped by product and specification; no literal seven-item rule imposed.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Doherty threshold",
+    "status": "Partial",
+    "evidence": "Local selections respond immediately; real backend save/publish states are shown. No measured latency guarantee.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Postel law",
+    "status": "Partial",
+    "evidence": "Helpful formatting tolerance, strict bounded security validation; do not accept unsafe input broadly.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "20 UX and motion principles",
+    "item": "Jakob law",
+    "status": "Partial",
+    "evidence": "Conventional navigation, forms, tabs and links.",
+    "next_step": "Code-level design assessment; usability and performance evidence remain limited.",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Earlier SEO screenshot",
+    "item": "Navigation uses links",
+    "status": "Implemented",
+    "evidence": "Native href links for routes, buttons for local actions.",
+    "next_step": "",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Earlier SEO screenshot",
+    "item": "No fake progress",
+    "status": "Implemented",
+    "evidence": "Thin navigation indicator only appears after an actual same-tab navigation starts.",
+    "next_step": "",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Earlier SEO screenshot",
+    "item": "No 5MB hero",
+    "status": "Implemented",
+    "evidence": "New pomegranate hero is compressed WebP with a 640px responsive variant; reserved image dimensions retained.",
+    "next_step": "",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Earlier SEO screenshot",
+    "item": "Multiple useful pages",
+    "status": "Implemented",
+    "evidence": "15 indexable content routes, separate non-indexable receipt and custom 404; admin served separately.",
+    "next_step": "",
+    "source": "Provided checklists"
+  },
+  {
+    "group": "Earlier SEO screenshot",
+    "item": "No hashtag routing",
+    "status": "Implemented",
+    "evidence": "Fragments used only for in-page targets such as skip links and error recovery.",
+    "next_step": "",
+    "source": "Provided checklists"
+  }
+]

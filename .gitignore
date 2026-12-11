@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+data/
+*.vgbackup
+.env
+
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+backups/

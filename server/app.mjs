@@ -1,0 +1,159 @@
+import http from 'node:http';
+import path from 'node:path';
+import {readFile,writeFile,mkdir,rm,realpath,stat} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
+import {spawn} from 'node:child_process';
+import sharp from 'sharp';
+import {openStore} from './store.mjs';
+import {token,hash,safeEqual,verifyPassword,verifyTotp,seal,unseal,signedToken,verifySigned,ipKey} from './security.mjs';
+import {seedContent,validateContent,validateEnquiry,exact,text} from './content.mjs';
+import {projectRoot} from './config.mjs';
+import {categories} from '../src/catalog.mjs';
+import {migrateChilliesToFruits} from './catalog-migration.mjs';
+const adminRoot=path.join(projectRoot,'admin');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff':'font/woff'};
+export async function createApplication(config){
+ const store=openStore(config.dataDir),db=store.db;
+ if(!store.get('draft'))store.set('draft',seedContent());
+ await mkdir(path.join(config.dataDir,'uploads'),{recursive:true,mode:0o700});
+ const migrated=migrateChilliesToFruits(store.get('draft'));
+ if(migrated){
+  await store.backup(path.join(config.dataDir,'before-catalog-v4.sqlite'));
+  const previous=store.get('active');let replacement=null,published=null,actor=null;
+  if(previous){const old=db.prepare('SELECT snapshot,actor FROM releases WHERE id=?').get(previous);if(!old)throw new Error('Published release metadata missing.');published=migrateChilliesToFruits(JSON.parse(old.snapshot));if(published){actor=old.actor;replacement=randomUUID();await buildRelease(published,replacement);}}
+  db.exec('BEGIN IMMEDIATE');try{store.set('draft',migrated);if(replacement){db.prepare('INSERT INTO releases(id,created,actor,snapshot) VALUES(?,?,?,?)').run(replacement,Date.now(),actor,JSON.stringify(published));store.set('active',replacement);}store.log(null,'catalog_migrated','expanded-v4');db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}
+ }
+
+ // Recompile the active content snapshot once after a code update. Preserve the separate draft.
+ const {version:codeVersion}=JSON.parse(await readFile(path.join(projectRoot,'package.json'),'utf8'));
+ const active=store.get('active');
+ if(active){
+  const manifest=await readFile(path.join(config.dataDir,'releases',active,'manifest.json'),'utf8').then(JSON.parse).catch(()=>null);
+  if(manifest?.codeVersion!==codeVersion){
+   const old=db.prepare('SELECT snapshot,actor FROM releases WHERE id=?').get(active);if(!old)throw new Error('Published release metadata missing.');
+   const original=JSON.parse(old.snapshot),snapshot=migrateChilliesToFruits(original)||original;
+   const media=db.prepare('SELECT filename FROM media').all().map(m=>'/assets/uploads/'+m.filename);
+   const checked=validateContent(snapshot,media),id=randomUUID();await buildRelease(checked,id);
+   db.exec('BEGIN IMMEDIATE');try{db.prepare('INSERT INTO releases(id,created,actor,snapshot) VALUES(?,?,?,?)').run(id,Date.now(),old.actor,JSON.stringify(checked));store.set('active',id);store.log(null,'code_update',codeVersion);db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}
+  }
+ }
+ let publishing=false,hashing=false,uploading=false;
+ function root(){const id=store.get('active');return id?path.join(config.dataDir,'releases',id):path.join(projectRoot,'dist');}
+ function cookie(res,name,value,age=28800){res.appendHeader('Set-Cookie',`${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${config.production?'; Secure':''}`);}
+ const mediaPaths=()=>db.prepare('SELECT filename FROM media').all().map(m=>'/assets/uploads/'+m.filename);
+ function session(req){const raw=req.cookies[config.cookieName];if(!raw||raw.length>100)return null;const row=db.prepare('SELECT s.*,u.email,u.role,u.active FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=?').get(hash(raw));const now=Date.now();if(!row||!row.active||row.expires<now||row.seen<now-1800000)return null;db.prepare('UPDATE sessions SET seen=? WHERE hash=?').run(now,row.hash);return row;}
+ function authorize(req,res,owner=false){const s=session(req);if(!s){json(res,401,{error:'Sign in required.'});return null;}if(owner&&s.role!=='owner'){json(res,403,{error:'Owner permission required.'});return null;}if(!['GET','HEAD'].includes(req.method)&&!safeEqual(req.headers['x-csrf-token']||'',s.csrf)){json(res,403,{error:'Refresh the page and try again.'});return null;}return s;}
+ function json(res,status,value){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(value));}
+ async function body(req,max=32000){if(Number(req.headers['content-length'])>max)throw Object.assign(new Error('Request too large.'),{status:413});let size=0;const parts=[];for await(const chunk of req){size+=chunk.length;if(size>max)throw Object.assign(new Error('Request too large.'),{status:413});parts.push(chunk);}return Buffer.concat(parts);}
+ async function input(req,max){if(!String(req.headers['content-type']).startsWith('application/json'))throw Object.assign(new Error('JSON content required.'),{status:415});try{return JSON.parse((await body(req,max)).toString('utf8'));}catch(error){if(error.status)throw error;throw Object.assign(new Error('Invalid JSON.'),{status:400});}}
+ function limit(req,res,key,count,period){if(store.limit(key+':'+ipKey(req.ip,config.key),count,period))return true;res.setHeader('Retry-After',String(Math.ceil(period/1000)));json(res,429,{error:'Too many attempts. Please try again later.'});return false;}
+ async function buildRelease(content,id){
+ const dir=path.join(config.dataDir,'releases',id);await mkdir(dir,{recursive:true,mode:0o700});const source=path.join(dir,'content.json');await writeFile(source,JSON.stringify(content),{mode:0o600});
+ await new Promise((resolve,reject)=>{const child=spawn(process.execPath,['scripts/build.mjs'],{cwd:projectRoot,env:{...process.env,SITE_ORIGIN:config.siteOrigin,PUBLIC_SITE:String(config.publicSite),BUILD_OUT:path.join(dir,'site'),CONTENT_FILE:source,MEDIA_DIR:path.join(config.dataDir,'uploads'),BUILD_MANIFEST:path.join(dir,'manifest.json')},stdio:['ignore','ignore','pipe']});let output='';child.stderr.on('data',data=>{output=(output+data).slice(-1000)});const timeout=setTimeout(()=>child.kill(),60000);child.on('error',reject);child.on('close',code=>{clearTimeout(timeout);code===0?resolve():reject(new Error('Publication build failed.'))});});
+ await rm(source);return dir;
+ }
+ async function serve(req,res,file,status=200){const ext=path.extname(file);if(!types[ext]){res.statusCode=404;res.end('Not found');return;}res.statusCode=status;res.setHeader('Content-Type',types[ext]);res.end(req.method==='HEAD'?undefined:await readFile(file));}
+ const server=http.createServer(async(req,res)=>{
+ res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');
+ res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+ if(config.production)res.setHeader('Strict-Transport-Security','max-age=31536000');
+ try{
+ const expected=new URL(config.origin);const host=req.headers.host;
+ if(config.production&&host==='www.'+expected.host&&['GET','HEAD'].includes(req.method)){res.writeHead(308,{Location:config.origin+req.url});res.end();return;}
+ if(host!==expected.host){json(res,400,{error:'Invalid host.'});return;}
+ const peer=req.socket.remoteAddress||'';const trusted=config.trustedProxies.includes(peer);
+ if(config.production&&!req.socket.encrypted&&!(trusted&&req.headers['x-forwarded-proto']==='https')){json(res,426,{error:'HTTPS required.'});return;}
+ req.ip=trusted?String(req.headers['x-forwarded-for']||peer).split(',').at(-1).trim():peer;
+ req.cookies=Object.fromEntries(String(req.headers.cookie||'').split(';').map(p=>p.trim().split('=')).filter(p=>p.length===2));
+ const url=new URL(req.url,config.origin),route=url.pathname;
+ if(!['GET','HEAD','POST','PUT'].includes(req.method)){res.setHeader('Allow','GET, HEAD, POST, PUT');json(res,405,{error:'Method not allowed.'});return;}
+ if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==config.origin){json(res,403,{error:'Request origin rejected.'});return;}
+ store.prune();
+ if(route==='/api/health'&&req.method==='GET'){json(res,200,{status:'ok'});return;}
+ if(route==='/api/login'&&req.method==='POST'){
+ if(!limit(req,res,'login',10,900000))return;
+ const data=await input(req,2000);exact(data,['email','password','code']);
+ if(typeof data.email!=='string'||data.email.length>150||typeof data.password!=='string'||data.password.length>128||typeof data.code!=='string'){json(res,401,{error:'Invalid sign-in details.'});return;}
+ const email=data.email.trim().toLowerCase();if(!store.limit('account:'+ipKey(email,config.key),10,900000)){json(res,429,{error:'Too many attempts. Please try again later.'});return;}
+ if(hashing){json(res,429,{error:'Please wait and try again.'});return;}hashing=true;
+ let user,valid=false;try{user=db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(email);const fake=store.get('dummyHash');if(user||fake)valid=await verifyPassword(data.password,user?.password_hash||fake);}finally{hashing=false;}
+ const counter=user&&valid?verifyTotp(unseal(user.totp_secret,config.key),data.code,user.last_counter):null;
+ if(!user||!valid||counter===null){store.log(null,'login_failed');json(res,401,{error:'Invalid sign-in details.'});return;}
+ const changed=db.prepare('UPDATE users SET last_counter=? WHERE id=? AND last_counter<?').run(counter,user.id,counter);if(!changed.changes){json(res,401,{error:'Invalid sign-in details.'});return;}
+ const raw=token(),csrf=token(),now=Date.now();db.prepare('INSERT INTO sessions(hash,user_id,csrf,created,seen,expires) VALUES(?,?,?,?,?,?)').run(hash(raw),user.id,csrf,now,now,now+8*3600000);cookie(res,config.cookieName,raw);store.log(user.id,'login');json(res,200,{user:{email:user.email,role:user.role},csrf});return;
+ }
+ if(route==='/api/session'&&req.method==='GET'){const s=authorize(req,res);if(s)json(res,200,{user:{email:s.email,role:s.role},csrf:s.csrf});return;}
+ if(route==='/api/logout'&&req.method==='POST'){const s=authorize(req,res);if(!s)return;db.prepare('DELETE FROM sessions WHERE hash=?').run(s.hash);cookie(res,config.cookieName,'',0);store.log(s.user_id,'logout');json(res,200,{ok:true});return;}
+ if(route==='/api/enquiries/token'&&req.method==='GET'){if(!limit(req,res,'form-token',30,60000))return;const value=signedToken(config.key);cookie(res,'vg_form',value,3600);json(res,200,{token:value});return;}
+ if(route==='/api/enquiries'&&req.method==='POST'){
+ if(!limit(req,res,'enquiry',5,900000))return;
+ const raw=req.headers['x-csrf-token'];if(!safeEqual(raw||'',req.cookies.vg_form||'')||!verifySigned(raw,config.key,1000)){json(res,403,{error:'Please refresh the form and try again.'});return;}
+ const data=validateEnquiry(await input(req,16000));const old=db.prepare('SELECT id FROM enquiries WHERE idempotency=?').get(hash(data.idempotency));
+ if(old){json(res,409,{error:'This enquiry has already been received. Please check your earlier confirmation.'});return;}
+ const id='VG-'+randomUUID().replaceAll('-','').slice(0,16).toUpperCase(),receipt=token();db.prepare('INSERT INTO enquiries(id,payload,created,idempotency,receipt_hash,receipt_expires) VALUES(?,?,?,?,?,?)').run(id,seal(JSON.stringify(data),config.key),Date.now(),hash(data.idempotency),hash(receipt),Date.now()+900000);cookie(res,'vg_receipt',receipt,900);store.log(null,'enquiry_received',id);json(res,201,{reference:id,redirect:'/thank-you/'});return;
+ }
+ if(route==='/api/enquiries/receipt'&&req.method==='GET'){const raw=req.cookies.vg_receipt||'';const found=raw.length<=100?db.prepare('SELECT id FROM enquiries WHERE receipt_hash=? AND receipt_expires>?').get(hash(raw),Date.now()):null;json(res,found?200:404,found?{reference:found.id}:{error:'No recent submission found in this browser.'});return;}
+ if(route.startsWith('/api/admin/')){
+ const ownerRoutes=['/api/admin/enquiries','/api/admin/audit','/api/admin/publish','/api/admin/releases','/api/admin/rollback','/api/admin/backup'];
+ const owner=ownerRoutes.some(p=>route===p||route.startsWith(p+'/'));const s=authorize(req,res,owner);if(!s)return;
+ if(!limit(req,res,'admin',120,60000))return;
+ if(route==='/api/admin/content'&&req.method==='GET'){json(res,200,{content:store.get('draft'),categories:categories.map(({id,name})=>({id,name})),active:store.get('active'),media:mediaPaths(),publishing,public:config.publicSite});return;}
+ if(route==='/api/admin/content'&&req.method==='PUT'){
+ if(publishing){json(res,409,{error:'Publication in progress. Try again shortly.'});return;}
+ const content=validateContent(await input(req,128000),mediaPaths());const current=store.get('draft');if(content.revision!==current.revision){json(res,409,{error:'Another change was saved. Reload before editing.'});return;}
+ content.revision++;store.set('draft',content);store.log(s.user_id,'draft_saved',content.revision);json(res,200,{content});return;
+ }
+ if(route==='/api/admin/media'&&req.method==='POST'){
+ if(!limit(req,res,'upload',10,60000))return;if(uploading){json(res,429,{error:'An image is being processed. Try again shortly.'});return;}
+ const declared=String(req.headers['content-type']||'');if(!['image/jpeg','image/png','image/webp'].includes(declared)){json(res,415,{error:'Use JPEG, PNG or WebP images.'});return;}
+ uploading=true;try{const raw=await body(req,5*1024*1024);const processor=sharp(raw,{limitInputPixels:16000000,animated:false,failOn:'error'});const meta=await processor.metadata().catch(()=>{throw Object.assign(new Error('Invalid image. Use a JPEG, PNG or WebP photograph.'),{status:400});});if(!['jpeg','png','webp'].includes(meta.format)||meta.width<200||meta.height<200||(meta.pages||1)>1)throw new Error('Use a still image at least 200px wide and high.');const safe=await processor.rotate().resize({width:1600,height:1600,fit:'inside',withoutEnlargement:true}).webp({quality:82}).toBuffer().catch(()=>{throw Object.assign(new Error('Invalid image data.'),{status:400});});const id=randomUUID(),filename=id+'.webp';await writeFile(path.join(config.dataDir,'uploads',filename),safe,{mode:0o600});db.prepare('INSERT INTO media(id,filename,created,actor) VALUES(?,?,?,?)').run(id,filename,Date.now(),s.user_id);store.log(s.user_id,'image_uploaded',id);json(res,201,{path:'/assets/uploads/'+filename,preview:'/api/admin/media/'+id});}finally{uploading=false;}return;
+ }
+ const mediaMatch=route.match(/^\/api\/admin\/media\/([a-f0-9-]{36})$/);if(mediaMatch&&req.method==='GET'){const file=db.prepare('SELECT filename FROM media WHERE id=?').get(mediaMatch[1]);if(!file){json(res,404,{error:'Image not found.'});return;}await serve(req,res,path.join(config.dataDir,'uploads',file.filename));return;}
+ if(route==='/api/admin/publish'&&req.method==='POST'){
+ const publishInput=await input(req,1000);exact(publishInput,['revision']);if(publishInput.revision!==store.get('draft').revision){json(res,409,{error:'Reload the latest draft before publishing.'});return;}if(publishing){json(res,409,{error:'Already publishing.'});return;}
+ if(!limit(req,res,'publish',4,60000))return;const snapshot=validateContent(store.get('draft'),mediaPaths());publishing=true;const id=randomUUID();
+ try{await buildRelease(snapshot,id);db.exec('BEGIN IMMEDIATE');try{db.prepare('INSERT INTO releases(id,created,actor,snapshot) VALUES(?,?,?,?)').run(id,Date.now(),s.user_id,JSON.stringify(snapshot));store.set('active',id);store.log(s.user_id,'published',id);db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}json(res,200,{release:id,public:config.publicSite});}catch{await rm(path.join(config.dataDir,'releases',id),{recursive:true,force:true});json(res,500,{error:'Publication failed. The previous version is still active.'});}finally{publishing=false;}return;
+ }
+ if(route==='/api/admin/releases'&&req.method==='GET'){json(res,200,{active:store.get('active'),releases:db.prepare('SELECT id,created,actor FROM releases ORDER BY created DESC LIMIT 30').all()});return;}
+ if(route==='/api/admin/rollback'&&req.method==='POST'){
+ if(publishing){json(res,409,{error:'Publication in progress.'});return;}const data=await input(req,1000);exact(data,['id']);const release=typeof data.id==='string'?db.prepare('SELECT * FROM releases WHERE id=?').get(data.id):null;if(!release){json(res,404,{error:'Release not found.'});return;}
+ if(migrateChilliesToFruits(JSON.parse(release.snapshot))){json(res,409,{error:'This older version uses a previous catalogue schema. Publish the current draft instead.'});return;}
+ publishing=true;let rebuilt=null;
+ try{
+  const manifest=await readFile(path.join(config.dataDir,'releases',release.id,'manifest.json'),'utf8').then(JSON.parse).catch(()=>null);
+  const draft=validateContent(JSON.parse(release.snapshot),mediaPaths());
+  if(manifest?.codeVersion!==codeVersion){rebuilt=randomUUID();await buildRelease(draft,rebuilt);}
+  const target=rebuilt||release.id;await stat(path.join(config.dataDir,'releases',target,'site/index.html'));
+  const snapshot=JSON.stringify(draft);draft.revision=store.get('draft').revision+1;
+  db.exec('BEGIN IMMEDIATE');try{if(rebuilt)db.prepare('INSERT INTO releases(id,created,actor,snapshot) VALUES(?,?,?,?)').run(target,Date.now(),s.user_id,snapshot);store.set('active',target);store.set('draft',draft);store.log(s.user_id,'rollback',release.id);db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}
+  json(res,200,{ok:true});
+ }catch(error){if(rebuilt)await rm(path.join(config.dataDir,'releases',rebuilt),{recursive:true,force:true});throw error;}finally{publishing=false;}return;
+
+ }
+ if(route==='/api/admin/enquiries'&&req.method==='GET'){json(res,200,{enquiries:db.prepare('SELECT id,status,created FROM enquiries ORDER BY created DESC LIMIT 100').all()});return;}
+ const enquiry=route.match(/^\/api\/admin\/enquiries\/(VG-[A-F0-9]{16})$/);if(enquiry){const row=db.prepare('SELECT * FROM enquiries WHERE id=?').get(enquiry[1]);if(!row){json(res,404,{error:'Enquiry not found.'});return;}if(req.method==='GET'){json(res,200,{id:row.id,status:row.status,created:row.created,details:JSON.parse(unseal(row.payload,config.key))});return;}if(req.method==='PUT'){const data=await input(req,1000);exact(data,['status']);if(!['new','contacted','closed'].includes(data.status))throw new Error('Invalid status');db.prepare('UPDATE enquiries SET status=? WHERE id=?').run(data.status,row.id);store.log(s.user_id,'enquiry_status',row.id);json(res,200,{ok:true});return;}}
+ if(route==='/api/admin/audit'&&req.method==='GET'){json(res,200,{events:db.prepare('SELECT id,at,actor,event,entity FROM audit ORDER BY id DESC LIMIT 100').all()});return;}
+ if(route==='/api/admin/backup'&&req.method==='POST'){const {createBackup}=await import('./backup.mjs');const file=await createBackup(store,config);store.log(s.user_id,'backup_created',path.basename(file));json(res,201,{file:path.basename(file),message:'Encrypted backup created on the server. Copy it off-server using your hosting access.'});return;}
+ json(res,404,{error:'Endpoint not found.'});return;
+ }
+ if(route.startsWith('/api/')){json(res,404,{error:'Endpoint not found.'});return;}
+ if(!['GET','HEAD'].includes(req.method)){json(res,405,{error:'Method not allowed.'});return;}
+ if(route==='/admin'){res.writeHead(308,{Location:'/admin/'});res.end();return;}
+ if(route==='/admin/'){await serve(req,res,path.join(adminRoot,'index.html'));return;}
+ if(['/admin/admin.css','/admin/admin.js'].includes(route)){await serve(req,res,path.join(adminRoot,path.basename(route)));return;}
+ const publicRoot=path.join(root(),store.get('active')?'site':'');
+ let clean;try{clean=decodeURIComponent(route);}catch{json(res,400,{error:'Invalid URL.'});return;}
+ if(clean.startsWith('//')||clean.includes('\\')||clean.includes('\0')||clean.split('/').some(p=>p.startsWith('.'))||clean==='/_headers'){json(res,403,{error:'Forbidden.'});return;}
+ if(clean.endsWith('/index.html')){res.writeHead(308,{Location:clean.slice(0,-10)+url.search});res.end();return;}
+ // Apply the generated per-release CSP, including hashes for structured data.
+ const headers=await readFile(path.join(publicRoot,'_headers'),'utf8');let applies=false;
+ for(const line of headers.split('\n')){if(line.startsWith('/'))applies=line==='/*'||(line==='/assets/*'&&route.startsWith('/assets/'));else if(applies&&/^\s+[^:]+:/.test(line)){const split=line.indexOf(':');res.setHeader(line.slice(0,split).trim(),line.slice(split+1).trim());}}
+ if(config.publicSite&&!['/thank-you/','/404.html'].includes(route))res.removeHeader('X-Robots-Tag');
+ const candidate=path.resolve(publicRoot,'.'+clean);if(!candidate.startsWith(publicRoot+path.sep)&&candidate!==publicRoot){json(res,403,{error:'Forbidden.'});return;}
+ try{const info=await stat(candidate);if(info.isDirectory()&&!clean.endsWith('/')){res.writeHead(308,{Location:clean+'/'+url.search});res.end();return;}const file=await realpath(info.isDirectory()?path.join(candidate,'index.html'):candidate);if(!file.startsWith(publicRoot+path.sep))throw new Error('Invalid path');await serve(req,res,file);}catch{await serve(req,res,path.join(publicRoot,'404.html'),404);}
+ }catch(error){const status=error.status||((error instanceof SyntaxError||/Invalid|Unexpected|Choose|Select|Use a still|too short|Duplicate/.test(error.message))?400:500);json(res,status,{error:status<500?error.message:'Unable to complete this request.'});}
+ });
+ server.requestTimeout=15000;server.headersTimeout=10000;server.keepAliveTimeout=5000;server.maxRequestsPerSocket=100;
+ server.on('close',()=>store.close());
+ return {server,store,config};
+}
