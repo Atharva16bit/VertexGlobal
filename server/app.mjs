@@ -61,8 +61,30 @@ export async function createApplication(config){
  const expected=new URL(config.origin);const host=req.headers.host;
  if(config.production&&host==='www.'+expected.host&&['GET','HEAD'].includes(req.method)){res.writeHead(308,{Location:config.origin+req.url});res.end();return;}
  if(host!==expected.host){json(res,400,{error:'Invalid host.'});return;}
- const peer=req.socket.remoteAddress||'';const trusted=config.trustedProxies.includes(peer);
- if(config.production&&!req.socket.encrypted&&!(trusted&&req.headers['x-forwarded-proto']==='https')){json(res,426,{error:'HTTPS required.'});return;}
+ const peer = req.socket.remoteAddress || '';
+const trusted = config.trustedProxies.includes(peer);
+
+// Render's public ingress terminates TLS before forwarding to Node.
+// Restrict this deployment-specific exception to its assigned hostname.
+const renderIngress =
+  process.env.RENDER === 'true' &&
+  typeof process.env.RENDER_EXTERNAL_HOSTNAME === 'string' &&
+  /^[a-z0-9-]+\.onrender\.com$/.test(
+    process.env.RENDER_EXTERNAL_HOSTNAME
+  ) &&
+  expected.hostname === process.env.RENDER_EXTERNAL_HOSTNAME;
+
+const forwardedHttps =
+  req.headers['x-forwarded-proto'] === 'https';
+
+if (
+  config.production &&
+  !req.socket.encrypted &&
+  !((trusted || renderIngress) && forwardedHttps)
+) {
+  json(res, 426, { error: 'HTTPS required.' });
+  return;
+}
  req.ip=trusted?String(req.headers['x-forwarded-for']||peer).split(',').at(-1).trim():peer;
  req.cookies=Object.fromEntries(String(req.headers.cookie||'').split(';').map(p=>p.trim().split('=')).filter(p=>p.length===2));
  const url=new URL(req.url,config.origin),route=url.pathname;
