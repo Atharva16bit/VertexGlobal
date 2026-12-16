@@ -3,7 +3,7 @@ export const business={
   "owner": "Puja Sable",
   "phone": "+91 96655 69281",
   "tel": "+919665569281",
-  "wa": "919665569281",
+  "wa": "919529182309",
   "city": "Pune, Maharashtra, India",
   "gst": "27DKEPS6429G1ZS"
 };
@@ -559,3 +559,4 @@ export const tradeFaq=[
     "Include the preferred Incoterm and named port or place. Available terms, freight responsibilities, price and validity are agreed in the written offer."
   ]
 ];
+

@@ -69,7 +69,7 @@ function validate(focus=false){const errors=[];$$('[aria-invalid]',form).forEach
  const email=$('#email');if(!email.value.trim())error(email,'Enter your business email.','error-email');else if(!email.validity.valid||!security.isEmail(email.value))error(email,'Enter an email such as name@company.com.','error-email');
  if(!selected.size)error($('input[name="categories"]'),'Choose at least one product category.','error-categories');
  selected.forEach(id=>{const field=$('#qty-'+id);if(!security.isQuantity(field.value))error(field,`Enter the ${names[id].toLowerCase()} quantity: greater than 0, no more than 1,000,000,000, and up to three decimal places.`,'error-qty-'+id)});
- if(!$('#consent').checked)error($('#consent'),'Confirm that you will review the message before sending.','error-consent');
+ if(!$('#consent').checked)error($('#consent'),'Confirm that you agree to share these details with Vertex Global.','error-consent');
  $$('input[maxlength],textarea[maxlength]',form).forEach(field=>{if(field.value.length>field.maxLength)error(field,`Use no more than ${field.maxLength} characters.`, 'error-limit-'+field.id)});
  selected.forEach(id=>{const unit=$('#unit-'+id);if(!security.isUnit(id,unit.value))error(unit,'Choose a listed unit.','error-unit-'+id)});
  const summary=$('#error-summary');summary.hidden=!errors.length;summary.innerHTML=errors.length?`<h2>Please check ${errors.length===1?'this detail':'these '+errors.length+' details'}.</h2><ul>${errors.map(({id,message})=>`<li><a href="#${id}">${escape(message)}</a></li>`).join('')}</ul>`:'';
@@ -85,7 +85,7 @@ if(form){
  form.addEventListener('input',()=>{saveDraft();updateSummary();invalidatePrepared();if(attempted)validate()});form.addEventListener('change',()=>{saveDraft();updateSummary();invalidatePrepared();if(attempted)validate()});
  form.addEventListener('submit',event=>{event.preventDefault();attempted=true;if(!validate(true))return;const value=id=>$('#'+id).value.trim();const items=[...selected].map(id=>`${names[id]}\nQuantity: ${value('qty-'+id)} ${value('unit-'+id)}\nSpecification: ${value('spec-'+id)||'To be discussed'}\nPackaging: ${value('pack-'+id)||'To be discussed'}`);
  lastPrepared=`Hello Vertex Global,\nI would like to discuss a trade requirement.\n\nName: ${value('name')}\nCompany: ${value('company')}\nBusiness email: ${value('email')}\nDestination country: ${value('country')}\n\n${items.join('\n\n')}\n\nPort / delivery place: ${value('destination')||'To be discussed'}\nRequired timeline: ${value('timeline')||'To be discussed'}\nAdditional requirements: ${value('message')||'To be discussed'}`;
- $('#prepared-message').textContent=lastPrepared;const send=$('#send-whatsapp');const encoded=encodeURIComponent(lastPrepared);if(encoded.length<12000){send.hidden=false;send.href='https://wa.me/919665569281?text='+encoded;$('#message-status').textContent='The website has not sent this enquiry. WhatsApp opens for your review.'}else{send.hidden=true;send.removeAttribute('href');$('#message-status').textContent='This enquiry is too long for a reliable WhatsApp link. Copy the message, open WhatsApp using the contact link and paste it there.'}$('#prepared-enquiry').hidden=false;$('#prepared-title').focus();$('#prepared-enquiry').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});saveDraft();
+ $('#prepared-message').textContent=lastPrepared;const send=$('#send-whatsapp');const encoded=encodeURIComponent(lastPrepared);if(encoded.length<12000){send.hidden=false;send.href='https://wa.me/919529182309?text='+encoded;$('#message-status').textContent='The website has not sent this enquiry. WhatsApp opens for your review.'}else{send.hidden=true;send.removeAttribute('href');$('#message-status').textContent='This enquiry is too long for a reliable WhatsApp link. Copy the message, open WhatsApp using the contact link and paste it there.'}$('#prepared-enquiry').hidden=false;$('#prepared-title').focus();$('#prepared-enquiry').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});saveDraft();
  });
  $('#copy-message').addEventListener('click',async()=>{if(!lastPrepared)return;try{await navigator.clipboard.writeText(lastPrepared);$('#message-status').textContent='Message copied. You can paste it into your preferred communication app.'}catch{$('#message-status').textContent='Automatic copy is unavailable. Select and copy the message above.';const selection=window.getSelection(),range=document.createRange();range.selectNodeContents($('#prepared-message'));selection.removeAllRanges();selection.addRange(range)}});
  $('#edit-enquiry').addEventListener('click',()=>{invalidatePrepared();$('#name').focus();form.scrollIntoView({behavior:'instant',block:'start'})});
@@ -93,12 +93,20 @@ if(form){
 }
 updateSelection();
 $$('[data-enhancement]').forEach(el=>el.hidden=false);
-// Animate only after content has been rendered. No hidden-by-default content or scroll interception.
-try{
- if(window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);const mm=gsap.matchMedia();mm.add('(prefers-reduced-motion: no-preference)',()=>{
-
- $$('.reveal:not(.product-card)').forEach((el,index)=>gsap.from(el,{y:22,opacity:0,duration:.65,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 94%',once:true},clearProps:'all'}));
-
- });}
-}catch{ /* All essential content and controls remain usable without animation. */ }
+// The page remains fully visible if animation is unavailable or reduced motion is requested.
+try {
+ if (window.gsap) {
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+   const hero = document.querySelector('[data-handoff-hero]');
+   if (hero) {
+    const timeline = gsap.timeline({defaults:{ease:'power2.out',duration:0.65}});
+    timeline.from(hero.querySelector('h1'),{y:18,opacity:0,clearProps:'all'})
+     .from(hero.querySelector('.handoff-art'),{y:14,opacity:0,clearProps:'all'},0.12)
+     .from(hero.querySelector('.lead'),{y:10,opacity:0,clearProps:'all'},0.22)
+     .from(hero.querySelector('.button-row'),{y:8,opacity:0,clearProps:'all'},0.3);
+   }
+  });
+ }
+} catch { /* Content and controls remain available. */ }
 })();

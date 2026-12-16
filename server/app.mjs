@@ -1,3 +1,4 @@
+import {createEnquiryMailer} from './enquiry-mail.mjs';
 import http from 'node:http';
 import path from 'node:path';
 import {readFile,writeFile,mkdir,rm,realpath,stat} from 'node:fs/promises';
@@ -37,6 +38,8 @@ export async function createApplication(config){
    db.exec('BEGIN IMMEDIATE');try{db.prepare('INSERT INTO releases(id,created,actor,snapshot) VALUES(?,?,?,?)').run(id,Date.now(),old.actor,JSON.stringify(checked));store.set('active',id);store.log(null,'code_update',codeVersion);db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}
   }
  }
+ const mailer=createEnquiryMailer({store,key:config.key,mail:config.mail});
+ mailer.kick();
  let publishing=false,hashing=false,uploading=false;
  function root(){const id=store.get('active');return id?path.join(config.dataDir,'releases',id):path.join(projectRoot,'dist');}
  function cookie(res,name,value,age=28800){res.appendHeader('Set-Cookie',`${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${config.production?'; Secure':''}`);}
@@ -108,11 +111,15 @@ if (
  if(route==='/api/logout'&&req.method==='POST'){const s=authorize(req,res);if(!s)return;db.prepare('DELETE FROM sessions WHERE hash=?').run(s.hash);cookie(res,config.cookieName,'',0);store.log(s.user_id,'logout');json(res,200,{ok:true});return;}
  if(route==='/api/enquiries/token'&&req.method==='GET'){if(!limit(req,res,'form-token',30,60000))return;const value=signedToken(config.key);cookie(res,'vg_form',value,3600);json(res,200,{token:value});return;}
  if(route==='/api/enquiries'&&req.method==='POST'){
+ if(config.production&&!config.mail?.enabled){json(res,503,{error:'Online submission is temporarily unavailable. Please email sales@vertexglobals.in or contact us through WhatsApp.'});return;}
  if(!limit(req,res,'enquiry',5,900000))return;
  const raw=req.headers['x-csrf-token'];if(!safeEqual(raw||'',req.cookies.vg_form||'')||!verifySigned(raw,config.key,1000)){json(res,403,{error:'Please refresh the form and try again.'});return;}
  const data=validateEnquiry(await input(req,16000));const old=db.prepare('SELECT id FROM enquiries WHERE idempotency=?').get(hash(data.idempotency));
  if(old){json(res,409,{error:'This enquiry has already been received. Please check your earlier confirmation.'});return;}
- const id='VG-'+randomUUID().replaceAll('-','').slice(0,16).toUpperCase(),receipt=token();db.prepare('INSERT INTO enquiries(id,payload,created,idempotency,receipt_hash,receipt_expires) VALUES(?,?,?,?,?,?)').run(id,seal(JSON.stringify(data),config.key),Date.now(),hash(data.idempotency),hash(receipt),Date.now()+900000);cookie(res,'vg_receipt',receipt,900);store.log(null,'enquiry_received',id);json(res,201,{reference:id,redirect:'/thank-you/'});return;
+ const id='VG-'+randomUUID().replaceAll('-','').slice(0,16).toUpperCase(),receipt=token();
+ db.exec('BEGIN IMMEDIATE');
+ try{db.prepare('INSERT INTO enquiries(id,payload,created,idempotency,receipt_hash,receipt_expires) VALUES(?,?,?,?,?,?)').run(id,seal(JSON.stringify(data),config.key),Date.now(),hash(data.idempotency),hash(receipt),Date.now()+900000);mailer.enqueue(id);store.log(null,'enquiry_received',id);db.exec('COMMIT');}catch(error){db.exec('ROLLBACK');throw error;}
+ cookie(res,'vg_receipt',receipt,900);json(res,201,{reference:id,redirect:'/thank-you/',emailStatus:'queued'});mailer.kick();return;
  }
  if(route==='/api/enquiries/receipt'&&req.method==='GET'){const raw=req.cookies.vg_receipt||'';const found=raw.length<=100?db.prepare('SELECT id FROM enquiries WHERE receipt_hash=? AND receipt_expires>?').get(hash(raw),Date.now()):null;json(res,found?200:404,found?{reference:found.id}:{error:'No recent submission found in this browser.'});return;}
  if(route.startsWith('/api/admin/')){
@@ -152,7 +159,7 @@ if (
  }catch(error){if(rebuilt)await rm(path.join(config.dataDir,'releases',rebuilt),{recursive:true,force:true});throw error;}finally{publishing=false;}return;
 
  }
- if(route==='/api/admin/enquiries'&&req.method==='GET'){json(res,200,{enquiries:db.prepare('SELECT id,status,created FROM enquiries ORDER BY created DESC LIMIT 100').all()});return;}
+ if(route==='/api/admin/enquiries'&&req.method==='GET'){json(res,200,{enquiries:db.prepare('SELECT e.id,e.status,e.created,o.status AS email_status FROM enquiries e LEFT JOIN enquiry_mail_outbox o ON o.enquiry_id=e.id ORDER BY e.created DESC LIMIT 100').all()});return;}
  const enquiry=route.match(/^\/api\/admin\/enquiries\/(VG-[A-F0-9]{16})$/);if(enquiry){const row=db.prepare('SELECT * FROM enquiries WHERE id=?').get(enquiry[1]);if(!row){json(res,404,{error:'Enquiry not found.'});return;}if(req.method==='GET'){json(res,200,{id:row.id,status:row.status,created:row.created,details:JSON.parse(unseal(row.payload,config.key))});return;}if(req.method==='PUT'){const data=await input(req,1000);exact(data,['status']);if(!['new','contacted','closed'].includes(data.status))throw new Error('Invalid status');db.prepare('UPDATE enquiries SET status=? WHERE id=?').run(data.status,row.id);store.log(s.user_id,'enquiry_status',row.id);json(res,200,{ok:true});return;}}
  if(route==='/api/admin/audit'&&req.method==='GET'){json(res,200,{events:db.prepare('SELECT id,at,actor,event,entity FROM audit ORDER BY id DESC LIMIT 100').all()});return;}
  if(route==='/api/admin/backup'&&req.method==='POST'){const {createBackup}=await import('./backup.mjs');const file=await createBackup(store,config);store.log(s.user_id,'backup_created',path.basename(file));json(res,201,{file:path.basename(file),message:'Encrypted backup created on the server. Copy it off-server using your hosting access.'});return;}
@@ -176,6 +183,7 @@ if (
  }catch(error){const status=error.status||((error instanceof SyntaxError||/Invalid|Unexpected|Choose|Select|Use a still|too short|Duplicate/.test(error.message))?400:500);json(res,status,{error:status<500?error.message:'Unable to complete this request.'});}
  });
  server.requestTimeout=15000;server.headersTimeout=10000;server.keepAliveTimeout=5000;server.maxRequestsPerSocket=100;
- server.on('close',()=>store.close());
+ server.on('close',()=>{mailer.close();store.close();});
  return {server,store,config};
 }
+

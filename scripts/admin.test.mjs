@@ -42,7 +42,7 @@ test('publication and rollback restore a previous content version',async()=>{con
 test('rollback of older code keeps content but recompiles the filter fix',async()=>{
  const file=path.join(directory,'releases',firstRelease,'manifest.json');const manifest=JSON.parse(await readFile(file,'utf8'));manifest.codeVersion='4.0.0';await writeFile(file,JSON.stringify(manifest));
  const res=await request('/api/admin/rollback','POST',{id:firstRelease},owner);assert.equal(res.status,200);assert.notEqual(app.store.get('active'),firstRelease);
- const page=await request('/products/');const html=await page.text();assert.match(html,/site\.js\?v=4\.0\.2/);assert.ok(!html.includes('product-card reveal'));
+ const page=await request('/products/');const html=await page.text();assert.match(html,/site\.js\?v=4\.0\.3/);assert.ok(!html.includes('product-card reveal'));
 });
 function formAuth(){const value=signedToken(key,Date.now()-2000);return {cookie:'vg_form='+value,csrf:value};}
 function enquiry(){return {name:'QA Buyer',company:'QA Trading',email:'qa@example.com',country:'India',destination:'',timeline:'',message:'<script>not executed</script>',items:[{id:'onions',quantity:'1.25',unit:'Metric tonnes',specification:'Red onions',packaging:''}],consent:true,website:'',idempotency:randomUUID()};}
