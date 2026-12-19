@@ -7,7 +7,7 @@ export async function createBackup(store,config){
  const temp=path.join(directory,randomUUID()+'.sqlite');await store.backup(temp);
  const files={'vertex.sqlite':(await readFile(temp)).toString('base64')};let total=(await stat(temp)).size;
  async function walk(dir){for(const entry of await readdir(path.join(config.dataDir,dir),{withFileTypes:true}).catch(()=>[])){const relative=dir+'/'+entry.name;if(entry.isDirectory())await walk(relative);else if(entry.isFile()){const bytes=await readFile(path.join(config.dataDir,relative));total+=bytes.length;if(total>250*1024*1024)throw new Error('Backup exceeds single-instance size limit. Configure managed backups.');files[relative]=bytes.toString('base64');}}}
- try{await walk('uploads');await walk('releases');const file=path.join(directory,'vertex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.vgbackup');await writeFile(file,seal(JSON.stringify({format:1,created:Date.now(),files}),config.key),{mode:0o600});store.set('lastBackup',Date.now());return file;}finally{await rm(temp,{force:true});}
+ try{if(!store.remote){await walk('uploads');await walk('releases');}const file=path.join(directory,'vertex-'+new Date().toISOString().replace(/[:.]/g,'-')+'.vgbackup');await writeFile(file,seal(JSON.stringify({format:1,created:Date.now(),files}),config.key),{mode:0o600});await store.set('lastBackup',Date.now());return file;}finally{await rm(temp,{force:true});}
 }
 export async function restoreBackup(file,destination,key){
  const bundle=JSON.parse(unseal(await readFile(file,'utf8'),key));if(bundle.format!==1||!bundle.files?.['vertex.sqlite'])throw new Error('Invalid backup.');

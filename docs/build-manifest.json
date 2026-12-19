@@ -1,5 +1,6 @@
 {
-  "codeVersion": "4.0.2",
+  "codeVersion": "4.2.0",
+  "contentSchemaVersion": 1,
   "origin": "https://vertexglobals.in",
   "public": false,
   "pages": [
@@ -9,7 +10,7 @@
     },
     {
       "path": "/",
-      "title": "Vertex Global | Import–Export & Sourcing from India"
+      "title": "Vertex Global | Import & Export Business, Pune"
     },
     {
       "path": "/products/",
@@ -72,6 +73,6 @@
       "title": "Page Not Found | Vertex Global"
     }
   ],
-  "generatedAt": "2026-12-11T06:47:36.232Z",
+  "generatedAt": "2026-12-19T14:31:30.923Z",
   "contentRevision": 0
 }

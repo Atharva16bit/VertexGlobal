@@ -1,6 +1,6 @@
 {
   "name": "vertex-global-trade",
-  "version": "4.0.3",
+  "version": "4.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,10 +12,17 @@
     "setup": "node --env-file-if-exists=.env scripts/setup.mjs",
     "dev": "node --env-file-if-exists=.env server/index.mjs",
     "test:admin": "node --test --test-concurrency=1 scripts/admin.test.mjs",
-    "restore": "node --env-file-if-exists=.env scripts/restore.mjs"
+    "restore": "node --env-file-if-exists=.env scripts/restore.mjs",
+    "setup:token": "node scripts/setup-token.mjs",
+    "test:hosted": "node --test --test-concurrency=1 scripts/hosted.test.mjs",
+    "db:check": "node --env-file-if-exists=.env scripts/database-check.mjs",
+    "db:import": "node --env-file-if-exists=.env scripts/database-import.mjs",
+    "test:postgres": "node --test --test-concurrency=1 scripts/postgres.test.mjs"
   },
   "dependencies": {
+    "@libsql/client": "0.18.0",
     "gsap": "3.14.2",
+    "pg": "8.23.1",
     "sharp": "0.35.6"
   },
   "main": "server/index.mjs",
