@@ -1,3 +1,4 @@
+import {createAccounts} from './accounts.mjs';
 import {createEnquiryMailer} from './enquiry-mail.mjs';
 import http from 'node:http';
 import path from 'node:path';
@@ -16,6 +17,7 @@ const adminRoot=path.join(projectRoot,'admin');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff':'font/woff'};
 export async function createApplication(config){
  const store=await openManagedStore(config),db=store.db;
+ const accounts=createAccounts({store,config});
  await db.prepare("INSERT INTO state(key,value) VALUES('draft',?) ON CONFLICT(key) DO NOTHING").run(JSON.stringify(seedContent()));
  await mkdir(path.join(config.dataDir,'uploads'),{recursive:true,mode:0o700});
  await store.hydrateMedia();
@@ -63,6 +65,8 @@ export async function createApplication(config){
  }
  async function serve(req,res,file,status=200){const ext=path.extname(file);if(!types[ext]){res.statusCode=404;res.end('Not found');return;}res.statusCode=status;res.setHeader('Content-Type',types[ext]);res.end(req.method==='HEAD'?undefined:await readFile(file));}
  const server=http.createServer(async(req,res)=>{
+ const requestId=randomUUID();res.setHeader('X-Request-ID',requestId);
+ res.once('finish',()=>{if(res.statusCode>=500)console.error(JSON.stringify({event:'http_server_error',requestId,status:res.statusCode,method:['GET','HEAD','PUT','POST'].includes(req.method)?req.method:'OTHER'}));});
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex, nofollow');
  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
  if(config.production)res.setHeader('Strict-Transport-Security','max-age=31536000');
@@ -100,9 +104,10 @@ if (
  const url=new URL(req.url,config.origin),route=url.pathname;
  if(!['GET','HEAD','POST','PUT'].includes(req.method)){res.setHeader('Allow','GET, HEAD, POST, PUT');json(res,405,{error:'Method not allowed.'});return;}
  if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==config.origin){json(res,403,{error:'Request origin rejected.'});return;}
+ if(route==='/api/health'&&req.method==='GET'){try{await db.prepare('SELECT 1 AS ready').get();json(res,200,{status:'ok'});}catch{json(res,503,{status:'unavailable'});}return;}
  if(route.startsWith('/api/')&&Date.now()-lastPrune>60000){await store.prune();lastPrune=Date.now();}
  if(await handleSetup({req,res,route,store,config,input,json,cookie,limit}))return;
- if(route==='/api/health'&&req.method==='GET'){json(res,200,{status:'ok'});return;}
+ if(await accounts.handle({req,res,route,url,input,json,limit,authorize,cookie}))return;
  if(route==='/api/login'&&req.method==='POST'){
  if(!(await limit(req,res,'login',10,900000)))return;
  const data=await input(req,2000);exact(data,['email','password','code']);
@@ -125,9 +130,11 @@ if (
  const data=validateEnquiry(await input(req,16000));const old=(await db.prepare('SELECT id FROM enquiries WHERE idempotency=?').get(hash(data.idempotency)));
  if(old){json(res,409,{error:'This enquiry has already been received. Please check your earlier confirmation.'});return;}
  const id='VG-'+randomUUID().replaceAll('-','').slice(0,16).toUpperCase(),receipt=token();
+ const buyer=await accounts.customer(req);
  const created=await store.transaction(async()=>{
   if(await db.prepare('SELECT id FROM enquiries WHERE idempotency=?').get(hash(data.idempotency)))return false;
   await db.prepare('INSERT INTO enquiries(id,payload,created,idempotency,receipt_hash,receipt_expires) VALUES(?,?,?,?,?,?)').run(id,seal(JSON.stringify(data),config.key),Date.now(),hash(data.idempotency),hash(receipt),Date.now()+900000);
+  if(buyer)await db.prepare('INSERT INTO customer_enquiries(enquiry_id,customer_id) SELECT ?,id FROM customers WHERE id=? AND active=1').run(id,buyer.customer_id);
   await mailer.enqueue(id);await store.log(null,'enquiry_received',id);return true;
  });
  if(!created){json(res,409,{error:'This enquiry has already been received. Please check your earlier confirmation.'});return;}
@@ -141,6 +148,16 @@ if (
  const s=await authorize(req,res,!editorRoute);if(!s)return;
  if(!(await limit(req,res,'admin',120,60000)))return;
 
+ if(route==='/api/admin/customers'&&req.method==='GET'){
+  const rows=await db.prepare('SELECT c.id,c.profile,c.active,c.created,(SELECT COUNT(*) FROM customer_enquiries e WHERE e.customer_id=c.id) AS count FROM customers c ORDER BY c.created DESC LIMIT 101').all();
+  json(res,200,{customers:rows.slice(0,100).map(r=>{const {email,name,company,country}=accounts.read(r);return {id:r.id,email,name,company,country,active:Boolean(r.active),created:r.created,enquiries:Number(r.count)};}),hasMore:rows.length>100});return;
+ }
+ const customerMatch=route.match(/^\/api\/admin\/customers\/([a-f0-9-]{36})$/);
+ if(customerMatch&&req.method==='PUT'){
+  const data=await input(req,1000);exact(data,['active']);if(typeof data.active!=='boolean'){json(res,400,{error:'Invalid status.'});return;}
+  const changed=await store.transaction(async()=>{const result=await db.prepare('UPDATE customers SET active=? WHERE id=?').run(data.active?1:0,customerMatch[1]);if(!result.changes)return false;if(!data.active)await db.prepare('DELETE FROM customer_sessions WHERE customer_id=?').run(customerMatch[1]);await store.log(s.user_id,'customer_access_changed',customerMatch[1]);return true;});
+  json(res,changed?200:404,changed?{ok:true}:{error:'Account not found.'});return;
+ }
  // Aggregate information without transferring buyer records or secrets.
  if(route==='/api/admin/overview'&&req.method==='GET'){
   const draft=await store.get('draft');
@@ -191,7 +208,7 @@ if (
   const rows=await db.prepare('SELECT status,COUNT(*) AS n FROM enquiry_mail_outbox GROUP BY status').all();
   const notifications={pending:0,accepted:0,review:0};
   for(const row of rows)if(['pending','accepted','review'].includes(row.status))notifications[row.status]=Number(row.n);
-  json(res,200,{database:{engine:store.engine,remote:Boolean(store.remote)},email:{configured:Boolean(config.mail?.enabled),notifications},website:{public:config.publicSite},backup:{lastCreatedAt:await store.get('lastBackup')}});return;
+  json(res,200,{database:{engine:store.engine,remote:Boolean(store.remote)},email:{configured:Boolean(config.mail?.enabled),notifications},website:{public:config.publicSite},google:{configured:accounts.enabled},backup:{lastCreatedAt:await store.get('lastBackup')}});return;
  }
 
  // Authenticated media inventory (the bytes remain behind the existing
@@ -292,7 +309,7 @@ if (
   json(res,200,{ok:true});return;
  }
  if(route==='/api/admin/audit'&&req.method==='GET'){json(res,200,{events:(await db.prepare('SELECT id,at,actor,event,entity FROM audit ORDER BY id DESC LIMIT 100').all())});return;}
- const backupMatch=route.match(/^\/api\/admin\/backups\/(vertex-[0-9TZ-]+\.vgbackup)$/);
+ const backupMatch=route.match(/^\/api\/admin\/backups\/(vertex-[0-9TZ-]+(?:-[a-f0-9-]{36})?\.vgbackup)$/);
  if(backupMatch&&req.method==='GET'){
   const file=path.join(config.dataDir,'backups',backupMatch[1]);
   const bytes=await readFile(file).catch(()=>null);
@@ -316,6 +333,7 @@ if (
  }
  if(route.startsWith('/api/')){json(res,404,{error:'Endpoint not found.'});return;}
  if(!['GET','HEAD'].includes(req.method)){json(res,405,{error:'Method not allowed.'});return;}
+ if(route==='/account'){res.writeHead(308,{Location:'/account/'});res.end();return;}
  if(route==='/admin'){res.writeHead(308,{Location:'/admin/'});res.end();return;}
  if(route==='/admin/setup/'||route==='/admin/setup'){await serve(req,res,path.join(adminRoot,'setup.html'));return;}
  if(['/admin/setup.js'].includes(route)){await serve(req,res,path.join(adminRoot,'setup.js'));return;}
@@ -328,7 +346,7 @@ if (
  // Apply the generated per-release CSP, including hashes for structured data.
  const headers=await readFile(path.join(publicRoot,'_headers'),'utf8');let applies=false;
  for(const line of headers.split('\n')){if(line.startsWith('/'))applies=line==='/*'||(line==='/assets/*'&&route.startsWith('/assets/'));else if(applies&&/^\s+[^:]+:/.test(line)){const split=line.indexOf(':');res.setHeader(line.slice(0,split).trim(),line.slice(split+1).trim());}}
- if(config.publicSite&&!['/thank-you/','/404.html'].includes(route))res.removeHeader('X-Robots-Tag');
+ if(config.publicSite&&!['/thank-you/','/404.html','/account/'].includes(route))res.removeHeader('X-Robots-Tag');
  const candidate=path.resolve(publicRoot,'.'+clean);if(!candidate.startsWith(publicRoot+path.sep)&&candidate!==publicRoot){json(res,403,{error:'Forbidden.'});return;}
  try{const info=await stat(candidate);if(info.isDirectory()&&!clean.endsWith('/')){res.writeHead(308,{Location:clean+'/'+url.search});res.end();return;}const file=await realpath(info.isDirectory()?path.join(candidate,'index.html'):candidate);if(!file.startsWith(publicRoot+path.sep))throw new Error('Invalid path');await serve(req,res,file);}catch{await serve(req,res,path.join(publicRoot,'404.html'),404);}
  }catch(error){const status=error.status||((error instanceof SyntaxError||/Invalid|Unexpected|Choose|Select|Use a still|too short|Duplicate/.test(error.message))?400:500);json(res,status,{error:status<500?error.message:'Unable to complete this request.'});}

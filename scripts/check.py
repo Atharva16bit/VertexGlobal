@@ -32,7 +32,7 @@ for file in root.rglob('*.html'):
  for schema in p.schemas:
   try: data=json.loads(schema);require(data.get('@context')=='https://schema.org','invalid schema context')
   except Exception as e:errors.append(prefix+'invalid JSON-LD '+str(e))
- require(('noindex' in metas.get('robots','')) if not public or file.name=='404.html' or file.parent.name=='thank-you' else ('index, follow' in metas.get('robots','')), 'robots meta does not match release mode')
+ require(('noindex' in metas.get('robots','')) if not public or file.name=='404.html' or file.parent.name in ['thank-you','account'] else ('index, follow' in metas.get('robots','')), 'robots meta does not match release mode')
  require(not re.search(r'Lorem ipsum|Vite \+ React|href="#[a-z]*(home|products)"',html,re.I),'placeholder title or hash navigation')
  require(any(t=='main' for t,a in p.tags),'main landmark missing')
  for t,a in p.tags:
@@ -46,7 +46,7 @@ for file in root.rglob('*.html'):
    path=a.get('href') if t in ['a','link'] else a.get('src')
    if path and path.startswith('/') and not path.startswith('//'):
     clean=unquote(urlparse(path).path);dest=root/clean.lstrip('/');dest=dest/'index.html' if clean.endswith('/') else dest
-    require(dest.exists(),'broken local reference '+path)
+    require(dest.exists() or clean=='/admin/','broken local reference '+path)
  require(all('on'+event+'=' not in html for event in ['click','load','error']),'inline event handler incompatible with CSP')
 require_global=lambda cond,msg:errors.append(msg) if not cond else None
 require_global(len(titles)==len(set(titles)),'duplicate page titles');require_global(len(descriptions)==len(set(descriptions)),'duplicate descriptions')

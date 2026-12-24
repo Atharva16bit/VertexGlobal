@@ -4,8 +4,8 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const workspace = $('#workspace');
   const loginForm = $('#login-form');
-  const OWNER_VIEWS = new Set(['enquiries', 'publish', 'audit', 'analytics', 'team', 'integrations', 'backups']);
-  const VIEWS = new Set(['overview', 'pages', 'products', 'media', 'seo', 'enquiries', 'analytics', 'publish', 'team', 'integrations', 'audit', 'backups', 'settings']);
+  const OWNER_VIEWS = new Set(['enquiries', 'publish', 'audit', 'analytics', 'team', 'integrations', 'backups', 'customers']);
+  const VIEWS = new Set(['overview', 'pages', 'products', 'media', 'seo', 'enquiries', 'analytics', 'publish', 'team', 'integrations', 'audit', 'backups', 'settings', 'customers']);
   const STATUS_LABELS = { new: 'New', contacted: 'Contacted', closed: 'Closed' };
   const EMAIL_LABELS = { pending: 'Queued', accepted: 'Accepted by email service', review: 'Needs review' };
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -254,11 +254,17 @@
       <p class="muted">Revoking sessions signs an editor out; it does not deactivate the account. Account creation, role changes, password reset and authenticator recovery remain protected operator actions.</p></section>`;
   }
 
+  async function customers() {
+    const data=await api('/api/admin/customers');
+    const rows=data.customers.map(c=>`<tr><td>${escape(c.name)}<br>${escape(c.email)}</td><td>${escape(c.company)}<br>${escape(c.country)}</td><td>${c.enquiries}</td><td>${c.active?'Active':'Suspended'}</td><td>${button(c.active?'Suspend':'Reactivate',`data-customer-access="${escape(c.id)}" data-active="${c.active?'false':'true'}"`)}</td></tr>`).join('');
+    return head('Customer accounts','Review registered buyers and manage access.',button('Refresh','data-view="customers"'))+`<section class="panel">${table(['Customer','Company','Enquiries','Status','Action'],rows||emptyRow(5,'No registered customers.'))}${data.hasMore?'<p>Showing first 100 accounts.</p>':''}</section>`;
+  }
+
   async function integrations() {
     const data = await api('/api/admin/integrations');
     const n = data.email.notifications;
     return head('Integrations', 'Configuration indicators, not provider uptime or delivery guarantees.', button('Refresh','data-view="integrations"')) +
-      `<div class="cards">${metric('Database', data.database.remote ? 'Remote' : 'Local', data.database.engine)}${metric('Email provider',data.email.configured ? 'Configured' : 'Not configured')}${metric('Website',data.website.public ? 'Public' : 'Private review')}</div>
+      `<div class="cards">${metric('Database', data.database.remote ? 'Remote' : 'Local', data.database.engine)}${metric('Email provider',data.email.configured ? 'Configured' : 'Not configured')}${metric('Website',data.website.public ? 'Public' : 'Private review')}${metric('Google sign-in',data.google?.configured?'Configured':'Not configured')}</div>
       <section class="panel"><h2>Email notifications</h2><div class="cards">${metric('Queued',n.pending)}${metric('Accepted',n.accepted)}${metric('Needs review',n.review)}</div>
       <p class="muted">Acceptance means the email service received the request, not that it reached an inbox.</p></section>
       <section class="panel"><h2>External services</h2><ul class="settings-list"><li>Database administration and recovery: Supabase console</li><li>Hosting, environment configuration and logs: Render console</li><li>Email credentials: email provider and hosting settings</li><li>Indexing: Google Search Console and Bing Webmaster Tools</li></ul>
@@ -448,7 +454,7 @@
     return head('Settings', 'Your account and access information.') +
       `<section class="panel"><h2>Your account</h2><p>${escape(user.email)} · ${escape(user.role)}</p>
       <p>Password and authenticator recovery are managed by the trusted operator through the setup process.</p>
-      <p>Sign out from the sidebar when using a shared computer.</p></section>
+      <p>Sign out from the sidebar when using a shared computer.</p><p>Link your verified Google identity using your existing administrator session. Google sign-in still requires your authenticator.</p><button type="button" id="link-google">Link Google account</button></section>
       ${user.role === 'owner' ? `<section class="panel"><h2>Administration</h2><div class="actions">${button('Team & access','data-view="team"')}${button('Security & audit','data-view="audit"')}${button('Backups','data-view="backups"')}</div></section>` : ''}`;
   }
 
@@ -456,7 +462,7 @@
     if (!user || !VIEWS.has(next)) return;
     if (OWNER_VIEWS.has(next) && user.role !== 'owner') throw new Error('Owner access required.');
     if (!content) await loadContent();
-    const renderer = { overview, pages, products, media: mediaLibrary, seo, enquiries: inbox, analytics, publish: publishing, team, integrations, audit, backups, settings }[next];
+    const renderer = { overview, pages, products, media: mediaLibrary, seo, enquiries: inbox, analytics, publish: publishing, team, integrations, audit, backups, settings, customers }[next];
     const html = await renderer();
     if (!user) return;
     workspace.innerHTML = html;
@@ -556,6 +562,12 @@
       setDirty(true);
     } else if (target.id === 'upload-image') run(() => uploadImage(false), target);
     else if (target.id === 'library-upload') run(() => uploadImage(true), target);
+    else if (target.id==='link-google') run(async()=>{const result=await api('/api/account/google/link',{method:'POST',body:'{}'});location.assign(result.url);},target);
+    else if(target.dataset.customerAccess){
+      const active=target.dataset.active==='true';
+      if(!confirm(active?'Reactivate this customer?':'Suspend this customer and revoke their sessions?'))return;
+      run(async()=>{await api('/api/admin/customers/'+encodeURIComponent(target.dataset.customerAccess),{method:'PUT',body:JSON.stringify({active})});await render('customers');message('Customer access updated.');},target);
+    }
     else if (target.dataset.revokeEditor) {
       if (!confirm('Sign this editor out of all existing sessions? They can sign in again.')) return;
       run(async () => {
@@ -587,7 +599,7 @@
     } else if (target.id === 'backup') {
       run(async () => {
         const result = await api('/api/admin/backup', { method: 'POST', body: '{}' });
-        if (typeof result.download !== 'string' || !/^\/api\/admin\/backups\/vertex-[0-9TZ-]+\.vgbackup$/.test(result.download)) throw new Error('The server did not provide a valid backup download.');
+        if (typeof result.download !== 'string' || !/^\/api\/admin\/backups\/vertex-[0-9TZ-]+(?:-[a-f0-9-]{36})?\.vgbackup$/.test(result.download)) throw new Error('The server did not provide a valid backup download.');
         const link = document.createElement('a');
         link.href = result.download; link.download = result.file || 'vertex.vgbackup';
         document.body.append(link); link.click(); link.remove();

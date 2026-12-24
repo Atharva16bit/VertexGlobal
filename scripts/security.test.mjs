@@ -19,3 +19,43 @@ test('canonical directory and index redirects preserve query filters',async()=>{
 test('server rejects write methods, dotfiles and traversal',async()=>{assert.equal((await fetch(origin+'/contact/',{method:'POST',body:'x'})).status,405);for(const p of ['/.env','/_headers','/%2e%2e%2fpackage.json','/%2fproducts','/assets/%00.jpg'])assert.equal((await fetch(origin+p)).status,403)});
 test('HEAD returns metadata without a response body',async()=>{const r=await fetch(origin+'/products/',{method:'HEAD'});assert.equal(r.status,200);assert.equal(await r.text(),'')});
 test('every JSON-LD block is allowed by the generated CSP hash',async()=>{const manifest=JSON.parse(await readFile(new URL('../docs/build-manifest.json',import.meta.url),'utf8'));const headers=await readFile(new URL('../dist/_headers',import.meta.url),'utf8');for(const page of manifest.pages){const name=page.path==='/'?'index.html':page.path.endsWith('/')?page.path.slice(1)+'index.html':page.path.slice(1);const html=await readFile(new URL('../dist/'+name,import.meta.url),'utf8');for(const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))assert.ok(headers.includes('sha256-'+createHash('sha256').update(m[1]).digest('base64')))}});
+
+test('home has one catalogue, immediately visible hero and a header enquiry entry point',async()=>{
+ const html=await (await fetch(origin+'/')).text();
+ assert.match(html,/<meta name="color-scheme" content="only light">/);
+ assert.match(html,/id="enquiry-tray"/);assert.match(html,/class="account-nav" href="\/account\/"/);assert.doesNotMatch(html,/<script[^>]+(?:gsap|ScrollTrigger)/);
+ assert.match(html,/class="enquiry-nav" href="\/contact\/"/);
+ assert.equal([...html.matchAll(/class="product-grid home-products"/g)].length,1);
+ assert.doesNotMatch(html,/class="handoff-categories"/);
+ assert.match(html,/<img class="handoff-art-image" src="\/assets\/handoff-editorial.webp" srcset="\/assets\/handoff-editorial-small.webp 640w, \/assets\/handoff-editorial.webp 1254w"/);
+ assert.match(html,/alt="Two hands pass a continuous indigo fabric ribbon/);
+ for(const asset of ['handoff-editorial.webp','handoff-editorial-small.webp']){
+  const response=await fetch(origin+'/assets/'+asset);assert.equal(response.status,200);assert.equal(response.headers.get('content-type'),'image/webp');
+  const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+ }
+ assert.match(html,/aria-label="Toggle navigation menu"/);
+ assert.match(html,/<h1>From Indian<br>hands to<br><em>yours\.<\/em><\/h1>/);
+ const css=await (await fetch(origin+'/assets/styles.css')).text();
+ assert.match(css,/color-scheme:only light/);
+ const styleHash=createHash('sha256').update(css).digest('hex').slice(0,12);
+ assert.ok(html.includes('/assets/styles.css?v=4.3.0-'+styleHash),'stylesheet URL must change whenever its contents change');
+ assert.match(css,/\.handoff-art\{position:absolute;z-index:0;[^}]*inset:0 0 0 auto/);
+ assert.match(css,/\.handoff-art-image\{display:block;position:static;[^}]*opacity:1;visibility:visible/);
+ assert.match(css,/\.handoff-art-mask::after\{content:"";[^}]*background:linear-gradient\(90deg/);
+ assert.match(css,/\.handoff-art\{position:absolute;inset:auto 0 0;width:100%;height:100vw/);
+ assert.match(css,/\.handoff-grid\{padding-bottom:calc\(100vw \+ 8px\)\}/);
+ assert.match(css,/\.enquiry-tray/);
+});
+
+test("local preview serves the original Manrope font",async()=>{const r=await fetch(origin+"/assets/fonts/manrope-variable.woff");assert.equal(r.status,200);assert.equal(r.headers.get("content-type"),"font/woff");assert.equal(Buffer.from(await r.arrayBuffer()).subarray(0,4).toString(),"wOFF")});
+
+test('account preview handles HTML API fallback without exposing a JSON parsing error',async()=>{
+ const elements=new Map();
+ const document={getElementById(id){if(!elements.has(id))elements.set(id,{hidden:true,disabled:false,textContent:'',addEventListener(){}});return elements.get(id);}};
+ vm.runInNewContext(await readFile(new URL('../account/account.js',import.meta.url),'utf8'),{document,window:{vertexCatalog:[]},location:{search:''},URLSearchParams,fetch:async()=>new Response('<!doctype html><html></html>',{status:404,headers:{'Content-Type':'text/html'}})});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(elements.get('account-message').textContent,/Account service is unavailable/);
+ assert.equal(elements.get('account-login').hidden,false);
+ assert.equal(elements.get('customer-google').disabled,true);
+ assert.equal(elements.get('admin-google').disabled,true);
+});

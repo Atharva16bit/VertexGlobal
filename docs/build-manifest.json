@@ -1,9 +1,13 @@
 {
-  "codeVersion": "4.2.0",
+  "codeVersion": "4.3.0",
   "contentSchemaVersion": 1,
   "origin": "https://vertexglobals.in",
   "public": false,
   "pages": [
+    {
+      "path": "/account/",
+      "title": "My Account | Vertex Global"
+    },
     {
       "path": "/thank-you/",
       "title": "Enquiry Confirmation | Vertex Global"
@@ -73,6 +77,6 @@
       "title": "Page Not Found | Vertex Global"
     }
   ],
-  "generatedAt": "2026-12-19T14:31:30.923Z",
+  "generatedAt": "2026-12-24T02:09:32.625Z",
   "contentRevision": 0
 }

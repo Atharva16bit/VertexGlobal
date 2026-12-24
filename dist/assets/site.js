@@ -43,7 +43,8 @@ function persistSelection(){try{store(localStorage,key,[...selected])}catch{stor
 function updateSelection(){
  $$('[data-enquiry-count]').forEach(el=>el.textContent=String(selected.size));
  $$('[data-add]').forEach(button=>{const added=selected.has(button.dataset.add);button.dataset.added=String(added);const path=button.querySelector('svg path');if(path){path.dataset.original=path.dataset.original||path.getAttribute('d');path.setAttribute('d',added?'m5 12 4 4L19 6':path.dataset.original);}const label=added?'Added to enquiry':button.classList.contains('add-button')?'Add to enquiry':`Add ${names[button.dataset.add].toLowerCase()} to enquiry`;const span=$('span',button);if(span)span.textContent=label;button.setAttribute('aria-label',added?`${names[button.dataset.add]} already in enquiry`:`Add ${names[button.dataset.add].toLowerCase()} to enquiry`)});
- const tray=$('#enquiry-tray');tray.hidden=!selected.size||location.pathname==='/contact/';$('#tray-summary').textContent=[...selected].map(id=>names[id]).join(' · ');
+ const tray=$('#enquiry-tray');if(tray){tray.hidden=!selected.size||location.pathname==='/contact/'||location.pathname==='/account/';$('#tray-summary').textContent=[...selected].map(id=>names[id]).join(' · ');}
+ const enquiryNav=$('.enquiry-nav');if(enquiryNav)enquiryNav.setAttribute('aria-label',`Review enquiry (${selected.size} ${selected.size===1?'category':'categories'})`);
  $$('input[name="categories"]').forEach(c=>c.checked=selected.has(c.value));
  $$('[data-item]').forEach(item=>{const active=selected.has(item.dataset.item);item.hidden=!active;$$('input,select',item).forEach(field=>field.disabled=!active)});
  updateSummary();
@@ -112,26 +113,16 @@ if(form){
  });
  $('#copy-message').addEventListener('click',async()=>{if(!lastPrepared)return;try{await navigator.clipboard.writeText(lastPrepared);$('#message-status').textContent='Message copied. You can paste it into your preferred communication app.'}catch{$('#message-status').textContent='Automatic copy is unavailable. Select and copy the message above.';const selection=window.getSelection(),range=document.createRange();range.selectNodeContents($('#prepared-message'));selection.removeAllRanges();selection.addRange(range)}});
  $('#edit-enquiry').addEventListener('click',()=>{invalidatePrepared();$('#name').focus();form.scrollIntoView({behavior:'instant',block:'start'})});
+ window.addEventListener('vertex:enquiry-submitted',()=>{
+  selected.clear();try{localStorage.removeItem(key)}catch{}try{sessionStorage.removeItem(draftKey)}catch{}
+  form.reset();attempted=false;invalidatePrepared();updateSelection();
+  $('#draft-status').textContent='Enquiry submitted. Draft cleared.';
+ });
  const confirmation=$('#confirm-clear');$('#clear-draft').addEventListener('click',()=>confirmation.showModal());$('#cancel-clear').addEventListener('click',()=>confirmation.close());$('#confirm-clear-button').addEventListener('click',()=>{selected.clear();try{localStorage.removeItem(key);sessionStorage.removeItem(draftKey)}catch{}form.reset();attempted=false;$('#error-summary').hidden=true;$$('.field-error',form).forEach(el=>el.textContent='');$$('[aria-invalid]',form).forEach(el=>el.removeAttribute('aria-invalid'));invalidatePrepared();updateSelection();$('#draft-status').textContent='Draft cleared. Start a new enquiry whenever you are ready.';confirmation.close();$('#name').focus();notify('Your enquiry draft was cleared.')});
 }
 updateSelection();
 $$('[data-enhancement]').forEach(el=>el.hidden=false);
-// The page remains fully visible if animation is unavailable or reduced motion is requested.
-try {
- if (window.gsap) {
-  const mm = gsap.matchMedia();
-  mm.add('(prefers-reduced-motion: no-preference)', () => {
-   const hero = document.querySelector('[data-handoff-hero]');
-   if (hero) {
-    const timeline = gsap.timeline({defaults:{ease:'power2.out',duration:0.65}});
-    timeline.from(hero.querySelector('h1'),{y:18,opacity:0,clearProps:'all'})
-     .from(hero.querySelector('.handoff-art'),{y:14,opacity:0,clearProps:'all'},0.12)
-     .from(hero.querySelector('.lead'),{y:10,opacity:0,clearProps:'all'},0.22)
-     .from(hero.querySelector('.button-row'),{y:8,opacity:0,clearProps:'all'},0.3);
-   }
-  });
- }
-} catch { /* Content and controls remain available. */ }
+// Hero is visible from the first paint; no opacity or transform entrance animation.
 })();
 
 /* Explicit server submission; preparing a WhatsApp message still sends nothing. */
@@ -146,11 +137,12 @@ try {
  form.addEventListener('input',()=>requestId=crypto.randomUUID());
  button.addEventListener('click',async()=>{
  if(sending)return;
- await tokenReady;if(!csrf){status.textContent='Online submission is unavailable. Please use WhatsApp or call us.';return;}
+ sending=true;button.disabled=true;
+ await tokenReady;if(!csrf){status.textContent='Online submission is unavailable. Please use WhatsApp or call us.';sending=false;button.disabled=false;return;}
  const value=id=>document.getElementById(id).value.trim();
  const items=[...form.querySelectorAll('input[name="categories"]:checked')].map(input=>{const id=input.value;return {id,quantity:value('qty-'+id),unit:value('unit-'+id),specification:value('spec-'+id),packaging:value('pack-'+id)};});
  const payload={name:value('name'),company:value('company'),email:value('email'),country:value('country'),destination:value('destination'),timeline:value('timeline'),message:value('message'),items,consent:document.getElementById('consent').checked,website:value('company-website'),idempotency:requestId};
- sending=true;button.disabled=true;button.textContent='Submitting enquiry…';status.textContent='Saving your enquiry. Please keep this page open.';
- try{const response=await fetch('/api/enquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to submit the enquiry.');location.assign('/thank-you/');}catch(error){status.textContent=error.message+' Your form details remain available.';}finally{sending=false;button.disabled=false;button.textContent='Send enquiry to our sales team';}
+ let accepted=false;button.textContent='Submitting enquiry…';status.textContent='Saving your enquiry. Please keep this page open.';
+ try{const response=await fetch('/api/enquiries',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to submit the enquiry.');accepted=true;window.dispatchEvent(new Event('vertex:enquiry-submitted'));location.assign('/thank-you/');}catch(error){status.textContent=error.message+' Your form details remain available.';}finally{if(!accepted){sending=false;button.disabled=false;button.textContent='Send enquiry to our sales team';}}
  });
 })();

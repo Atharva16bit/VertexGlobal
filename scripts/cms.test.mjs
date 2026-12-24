@@ -225,6 +225,7 @@ test("CMS and admin endpoints: drafts, publication, rollback, media privacy and 
     assert.equal(es.status, 200);
     assert.equal("enquiries" in es.data, false);
     const team = await request("/api/admin/team", owner);
+        "/api/admin/customers",
     assert.equal(team.status, 200);
     assert.equal(team.data.accounts.length, 2);
     assert.deepEqual(Object.keys(team.data.accounts[0]).sort(), [
@@ -403,9 +404,10 @@ test("expanded admin navigation and page save wire to the matching APIs", async 
   );
   const tick = () => new Promise((resolve) => setImmediate(resolve));
   const views = [...html.matchAll(/data-view="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(views.length, 13);
-  assert.equal(new Set(views).size, 13);
+  assert.equal(views.length, 14);
+  assert.equal(new Set(views).size, 14);
   const ownerViews = [
+    "customers",
     "enquiries",
     "analytics",
     "publish",
@@ -532,6 +534,7 @@ test("expanded admin navigation and page save wire to the matching APIs", async 
       else if (path === "/api/admin/releases")
         data = { releases: [], active: null };
       else if (path === "/api/admin/team") data = { accounts: [] };
+      else if (path === "/api/admin/customers") data = { customers: [], hasMore: false };
       else if (path === "/api/admin/audit") data = { events: [] };
       else if (path === "/api/admin/integrations") data = config;
       else throw new Error("Unexpected mocked API: " + path);
@@ -607,6 +610,7 @@ test("expanded admin navigation and page save wire to the matching APIs", async 
     editor.requests.some((r) =>
       [
         "/api/admin/team",
+        "/api/admin/customers",
         "/api/admin/integrations",
         "/api/admin/enquiries",
       ].includes(r.path),

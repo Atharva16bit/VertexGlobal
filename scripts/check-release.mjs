@@ -14,7 +14,7 @@ try{
  assert.match(missing,/<meta name="robots" content="noindex, nofollow/);
  assert.ok(!headers.includes('X-Robots-Tag: noindex'));
  assert.ok(headers.includes('Strict-Transport-Security: max-age=31536000'));
- assert.match(await readFile('dist/robots.txt','utf8'),/Allow: \/\nSitemap: https:\/\/launch-check.invalid\/sitemap.xml/);
+ assert.match(await readFile('dist/robots.txt','utf8'),/Allow: \/\nDisallow: \/account\/\nDisallow: \/admin\/\nSitemap: https:\/\/launch-check.invalid\/sitemap.xml/);
  assert.ok(!(await readFile('dist/llms.txt','utf8')).includes('chatgpt.site'));
  console.log('Public-release guards, canonical URLs, robots, sitemap, llms and HTTPS header configuration passed.');
 }finally{build({});}

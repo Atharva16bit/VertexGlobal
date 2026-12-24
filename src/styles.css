@@ -3220,3 +3220,48 @@ a:focus-visible,button:focus-visible{outline:3px solid #ad302b;outline-offset:4p
 @media(prefers-reduced-motion:reduce){.handoff-art,.handoff-art-image,.handoff-copy h1,.handoff-copy .lead,.handoff-copy .button-row{opacity:1!important;transform:none!important}}
 
 .footer-email{margin:10px 0;font-size:.9375rem;overflow-wrap:anywhere}.footer-email a{color:inherit;text-underline-offset:4px}
+
+/* Compact approved hero and account entry point only */
+.handoff-hero{position:relative;isolation:isolate;overflow:hidden;color:#131922;border-bottom:0;background:linear-gradient(105deg,#fff3e3 0%,#fee3c7 67%,#fadbc1 100%)}
+.handoff-grid{position:static;display:flex;align-items:center;gap:0;min-height:clamp(490px,43vw,690px);padding-block:32px}
+.handoff-copy{position:relative;z-index:1;min-width:0;width:min(43%,570px)}
+.handoff-copy h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.9rem,4.55vw,4.8rem);font-weight:400;line-height:.98;letter-spacing:-.045em;margin:0 0 28px;color:#131922}
+.handoff-copy h1 em{position:relative;display:inline-block;font-style:italic;font-weight:400;color:#a7111a}
+.handoff-copy h1 em::after{content:"";position:absolute;left:10%;right:5%;bottom:-12px;height:12px;border-bottom:3px solid #bd682d;border-radius:50%;transform:rotate(-4deg);pointer-events:none}
+.handoff-copy .lead{font-size:clamp(1rem,1.25vw,1.125rem);line-height:1.65;max-width:46ch;color:#252729;margin:0 0 24px}
+.handoff-copy .button-row{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin:0}
+.handoff-copy .button{font-size:.9375rem;min-height:48px;padding:12px 18px;border-radius:5px;background:#a7111a;border-color:#a7111a}
+.handoff-copy .button:hover{background:#850b12;border-color:#850b12}
+.handoff-copy .button.secondary{background:transparent;border-color:#6e6056;color:#131922}
+.handoff-copy .button.secondary:hover{background:#f8d7ba;border-color:#40352c}
+/* Real responsive image in a full-bleed background layer, not a picture card.
+   The gradient overlays only the joining edge; the artwork is always present in HTML. */
+.handoff-art{position:absolute;z-index:0;pointer-events:none;inset:0 0 0 auto;width:min(58vw,clamp(490px,43vw,690px));height:100%;max-width:none;aspect-ratio:auto;margin:0;display:grid;place-items:center end;overflow:hidden}
+.handoff-art-mask{position:relative;isolation:isolate;display:block;width:100%;height:auto;aspect-ratio:1;padding:0;margin:0;overflow:hidden;background:transparent;border:0;border-radius:0;box-shadow:none;mask-image:none;-webkit-mask-image:none}
+.handoff-art-image{display:block;position:static;width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:1;object-fit:contain!important;opacity:1;visibility:visible;transform:none;mix-blend-mode:normal;mask-image:none;-webkit-mask-image:none}
+.handoff-art-mask::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#fee3c7 0%,rgba(254,227,199,0) 14%)}
+.handoff-copy{display:block;padding:0;align-self:center}
+.handoff-copy h1{max-width:none}
+@media(min-width:721px) and (max-width:900px){.handoff-grid{min-height:490px;padding-block:30px}.handoff-copy h1{font-size:clamp(2.5rem,5vw,3.25rem)}.handoff-copy .button-row{flex-direction:column;align-items:flex-start}}
+@media(max-width:720px){
+ .handoff-grid{display:flex;flex-direction:column;align-items:stretch;min-height:0;gap:0;padding:30px 0 18px}
+ .handoff-copy{width:100%;max-width:none;align-self:stretch}
+ .handoff-copy h1{font-size:clamp(2.35rem,8.8vw,3.3rem);line-height:1.02;margin:0 0 24px}
+ .handoff-copy h1 em::after{bottom:-8px;height:8px;border-bottom-width:2px}
+ .handoff-copy .lead{font-size:1rem;line-height:1.65;margin:0 0 20px}
+ .handoff-copy .button-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .handoff-copy .button{font-size:.875rem;padding:11px 9px;min-height:48px;white-space:normal}
+ /* Reserve the existing artwork height within the same single hero background. */
+ .handoff-hero{background:linear-gradient(to bottom,#fff3e3 0%,#fee3c7 160px,#fee3c7 100%)}
+ .handoff-art{position:absolute;inset:auto 0 0;width:100%;height:100vw;max-width:none;aspect-ratio:1;margin:0;display:block}
+ .handoff-art-mask{width:100%;height:100%;aspect-ratio:1}
+ .handoff-art-image{width:100%;height:auto}
+ .handoff-art-mask::after{background:linear-gradient(to bottom,#fee3c7 0%,rgba(254,227,199,0) 15%)}
+ .handoff-grid{padding-bottom:calc(100vw + 8px)}
+}
+@media(max-width:360px){.handoff-copy .button-row{grid-template-columns:1fr}}
+.account-nav{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;flex-shrink:0;border:1px solid currentColor;border-radius:50%;color:inherit}
+@media (max-width:1000px){.nav-wrap{gap:14px}}
+@media (max-width:720px){.nav-wrap{gap:8px}.account-nav{order:2;min-width:44px;min-height:44px}.menu-button{order:3}.enquiry-nav{margin-left:auto}.header .brand{min-width:0}.header .brand img{flex-shrink:0}}
+@media (max-width:420px){.nav-wrap .menu-button span{display:none}.header .brand{font-size:.85rem;letter-spacing:-.025em}body[data-page="/"] .header .brand{font-size:clamp(.76rem,3.3vw,.95rem);letter-spacing:.02em}.header .brand img{width:28px;height:28px}.nav-wrap{gap:6px}}
+html{color-scheme:only light}

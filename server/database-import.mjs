@@ -2,7 +2,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {unseal} from './security.mjs';
-const tables=['users','state','limits','audit','enquiries','releases','media','media_bytes','enquiry_mail_outbox'];
+const tables=['users','state','limits','audit','enquiries','releases','media','media_bytes','enquiry_mail_outbox','customers','customer_enquiries','admin_google'];
 // Import a consistent offline snapshot into an empty destination. Never overwrite live data.
 export async function importLocalDatabase(store,sourceFile,key){
  const source=new DatabaseSync(path.resolve(sourceFile),{readOnly:true});
@@ -16,6 +16,7 @@ export async function importLocalDatabase(store,sourceFile,key){
   if(check&&unseal(JSON.parse(check.value),key)!=='vertex-data-key-v1')throw new Error('Source DATA_KEY does not match.');
   for(const row of snapshots.enquiries)JSON.parse(unseal(row.payload,key));
   for(const row of snapshots.users)unseal(row.totp_secret,key);
+  for(const row of snapshots.customers)JSON.parse(unseal(row.profile,key));
   for(const media of snapshots.media){
    if(!/^[a-f0-9-]{36}\.webp$/.test(media.filename))throw new Error('Invalid source media filename.');
    if(!snapshots.media_bytes.some(b=>b.id===media.id))snapshots.media_bytes.push({id:media.id,bytes:await readFile(path.join(path.dirname(sourceFile),'uploads',media.filename))});
@@ -24,7 +25,7 @@ export async function importLocalDatabase(store,sourceFile,key){
   const bytes=snapshots.media_bytes.reduce((n,r)=>n+r.bytes.length,0);
   if(count>20000||bytes>50*1024*1024)throw new Error('Import exceeds this small-site migration limit. Use a provider-assisted import.');
   await store.transaction(async()=>{
-   for(const t of ['users','enquiries','releases','media','audit','enquiry_mail_outbox']){
+   for(const t of ['users','enquiries','releases','media','audit','enquiry_mail_outbox','customers','customer_enquiries','admin_google']){
     if((await store.db.prepare('SELECT COUNT(*) AS n FROM '+t).get()).n)throw new Error('Destination is not empty. Import cancelled.');
    }
    if((await store.db.prepare("SELECT COUNT(*) AS n FROM state WHERE key<>'encryptionCheck'").get()).n)throw new Error('Destination contains content. Import cancelled.');

@@ -1,6 +1,6 @@
 {
   "name": "vertex-global-trade",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,10 +17,14 @@
     "test:hosted": "node --test --test-concurrency=1 scripts/hosted.test.mjs",
     "db:check": "node --env-file-if-exists=.env scripts/database-check.mjs",
     "db:import": "node --env-file-if-exists=.env scripts/database-import.mjs",
-    "test:postgres": "node --test --test-concurrency=1 scripts/postgres.test.mjs"
+    "test:postgres": "node --test --test-concurrency=1 scripts/postgres.test.mjs",
+    "dev:local": "node scripts/dev-local.mjs",
+    "dev:setup": "node scripts/dev-local.mjs --setup",
+    "backup:scheduled": "node --env-file=.env.backup scripts/scheduled-backup.mjs"
   },
   "dependencies": {
     "@libsql/client": "0.18.0",
+    "@supabase/supabase-js": "2.121.0",
     "gsap": "3.14.2",
     "pg": "8.23.1",
     "sharp": "0.35.6"

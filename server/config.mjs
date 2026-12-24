@@ -21,5 +21,7 @@ export function configuration(env=process.env){
  const databaseCa=env.DATABASE_CA_CERT||undefined;
  const setupTokenHash=env.ADMIN_SETUP_TOKEN_HASH||'';
  if(setupTokenHash&&!/^[a-f0-9]{64}$/.test(setupTokenHash))throw new Error('ADMIN_SETUP_TOKEN_HASH must be a SHA-256 hex digest.');
- return {mail:mailConfiguration(env),databaseUrl,databaseCa,setupTokenHash,production,port,siteOrigin,origin:production?siteOrigin:(env.APP_ORIGIN||`http://localhost:${port}`),dataDir:path.resolve(env.DATA_DIR||path.join(projectRoot,'data')),key:Buffer.from(env.DATA_KEY,'hex'),cookieName:production?'__Host-vg_session':'vg_session',trustedProxies:(env.TRUSTED_PROXY_IPS||'').split(',').map(s=>s.trim()).filter(Boolean),publicSite:env.PUBLIC_SITE==='true'};
+ const authUrl=env.SUPABASE_AUTH_URL||'',publishableKey=env.SUPABASE_AUTH_PUBLISHABLE_KEY||'';
+ if(Boolean(authUrl)!==Boolean(publishableKey)||authUrl&&(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(authUrl)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey)))throw new Error('Set the Supabase project HTTPS URL and publishable key together (never a secret or service-role key).');
+ return {supabaseAuth:{url:authUrl,publishableKey},mail:mailConfiguration(env),databaseUrl,databaseCa,setupTokenHash,production,port,siteOrigin,origin:production?siteOrigin:(env.APP_ORIGIN||`http://localhost:${port}`),dataDir:path.resolve(env.DATA_DIR||path.join(projectRoot,'data')),key:Buffer.from(env.DATA_KEY,'hex'),cookieName:production?'__Host-vg_session':'vg_session',trustedProxies:(env.TRUSTED_PROXY_IPS||'').split(',').map(s=>s.trim()).filter(Boolean),publicSite:env.PUBLIC_SITE==='true'};
 }

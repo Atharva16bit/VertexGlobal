@@ -119,3 +119,11 @@ test('Render-specific HTTPS mode supports verified apex and still rejects absent
 test('wrong encryption key is rejected before serving persistent data',async()=>{
  await assert.rejects(()=>openManagedStore({...config,dataDir:path.join(root,'wrong-key-cache'),key:randomBytes(32)}),/DATA_KEY does not match/);
 });
+
+test('readiness exposes no private data and has a request correlation ID',async()=>{
+ const response=await call('/api/health');assert.equal(response.status,200);assert.deepEqual(await response.json(),{status:'ok'});assert.match(response.headers.get('x-request-id'),/^[a-f0-9-]{36}$/);assert.equal(response.headers.get('cache-control'),'no-store');
+});
+test('readiness reports 503 when database is unavailable without exposing error details',async()=>{
+ const original=app.store.db.prepare;app.store.db.prepare=sql=>sql==='SELECT 1 AS ready'?{get:async()=>{throw new Error('private connection details')}}:original(sql);
+ try{const response=await call('/api/health');assert.equal(response.status,503);assert.deepEqual(await response.json(),{status:'unavailable'});}finally{app.store.db.prepare=original}
+});

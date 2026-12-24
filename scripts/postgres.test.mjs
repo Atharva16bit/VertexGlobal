@@ -29,7 +29,7 @@ if(process.env.VG_TEST_DATABASE_URL){
   const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');
   const dir=await mkdtemp(tmpdir()+'/vg-pg-');
   // Match the encryption key in the hosted test without depending on its private fixture.
-  const raw=new pg.default.Client({connectionString:url.href});await raw.connect();await raw.query('TRUNCATE vertex_private.enquiry_mail_outbox,vertex_private.enquiries,vertex_private.setup_challenges,vertex_private.media_bytes,vertex_private.media,vertex_private.sessions,vertex_private.audit,vertex_private.releases,vertex_private.users,vertex_private.state,vertex_private.limits RESTART IDENTITY');await raw.end();
+  const raw=new pg.default.Client({connectionString:url.href});await raw.connect();await raw.query('TRUNCATE vertex_private.customer_sessions,vertex_private.customer_enquiries,vertex_private.customers,vertex_private.admin_google,vertex_private.oauth_challenges,vertex_private.google_admin_challenges,vertex_private.enquiry_mail_outbox,vertex_private.enquiries,vertex_private.setup_challenges,vertex_private.media_bytes,vertex_private.media,vertex_private.sessions,vertex_private.audit,vertex_private.releases,vertex_private.users,vertex_private.state,vertex_private.limits RESTART IDENTITY');await raw.end();
   const key=Buffer.alloc(32,7),config={dataDir:dir,key,databaseUrl:url.href,production:false};let a,b,ma,mb;
   try{
    a=await openManagedStore(config);b=await openManagedStore({...config,dataDir:dir+'/b'});
@@ -48,7 +48,7 @@ if(process.env.VG_TEST_DATABASE_URL){
   const {openStore}=await import('../server/store.mjs');const {importLocalDatabase}=await import('../server/database-import.mjs');
   const {seal,unseal}=await import('../server/security.mjs');const {mkdtemp,rm}=await import('node:fs/promises');const {tmpdir}=await import('node:os');
   const dir=await mkdtemp(tmpdir()+'/vg-pg-import-'),key=Buffer.alloc(32,8);let store;
-  const raw=new pg.default.Client({connectionString:url.href});await raw.connect();await raw.query('TRUNCATE vertex_private.enquiry_mail_outbox,vertex_private.enquiries,vertex_private.setup_challenges,vertex_private.media_bytes,vertex_private.media,vertex_private.sessions,vertex_private.audit,vertex_private.releases,vertex_private.users,vertex_private.state,vertex_private.limits RESTART IDENTITY');await raw.end();
+  const raw=new pg.default.Client({connectionString:url.href});await raw.connect();await raw.query('TRUNCATE vertex_private.customer_sessions,vertex_private.customer_enquiries,vertex_private.customers,vertex_private.admin_google,vertex_private.oauth_challenges,vertex_private.google_admin_challenges,vertex_private.enquiry_mail_outbox,vertex_private.enquiries,vertex_private.setup_challenges,vertex_private.media_bytes,vertex_private.media,vertex_private.sessions,vertex_private.audit,vertex_private.releases,vertex_private.users,vertex_private.state,vertex_private.limits RESTART IDENTITY');await raw.end();
   try{
    const source=openStore(dir+'/source');source.db.prepare("INSERT INTO users(id,email,password_hash,role,totp_secret) VALUES(7,?,'fixture','owner',?)").run('fixture@example.com',seal('FIXTURE',key));source.db.prepare("INSERT INTO audit(id,at,event,entity) VALUES(11,?,'fixture','')").run(Date.now());source.close();
    store=await openManagedStore({dataDir:dir+'/cache',databaseUrl:url.href,key});await importLocalDatabase(store,dir+'/source/vertex.sqlite',key);

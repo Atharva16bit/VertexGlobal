@@ -7,9 +7,17 @@ import path from 'node:path';
 import {openStore} from './store.mjs';
 import {seal,unseal} from './security.mjs';
 
-const tables=['users','sessions','state','limits','audit','enquiries','releases','media','media_bytes','setup_challenges','enquiry_mail_outbox'];
+const tables=['users','sessions','state','limits','audit','enquiries','releases','media','media_bytes','setup_challenges','enquiry_mail_outbox','customers','customer_enquiries','admin_google'];
 const additions=[
- `CREATE TABLE IF NOT EXISTS enquiry_mail_outbox(enquiry_id TEXT PRIMARY KEY REFERENCES enquiries(id),status TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,next_attempt INTEGER NOT NULL,first_attempt INTEGER,provider_id TEXT,last_code TEXT,lease_until INTEGER NOT NULL DEFAULT 0,lease_owner TEXT)`,
+ 'CREATE TABLE IF NOT EXISTS customers(id TEXT PRIMARY KEY, subject TEXT UNIQUE NOT NULL, profile TEXT NOT NULL, created INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1)',
+ 'CREATE TABLE IF NOT EXISTS customer_sessions(hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id), csrf TEXT NOT NULL, seen INTEGER NOT NULL, expires INTEGER NOT NULL)',
+ 'CREATE TABLE IF NOT EXISTS customer_enquiries(enquiry_id TEXT PRIMARY KEY REFERENCES enquiries(id), customer_id TEXT NOT NULL REFERENCES customers(id))',
+ 'CREATE INDEX IF NOT EXISTS customer_enquiries_owner ON customer_enquiries(customer_id)',
+ 'CREATE TABLE IF NOT EXISTS admin_google(subject TEXT PRIMARY KEY, user_id INTEGER UNIQUE NOT NULL REFERENCES users(id))',
+ 'CREATE TABLE IF NOT EXISTS oauth_challenges(hash TEXT PRIMARY KEY, payload TEXT NOT NULL, expires INTEGER NOT NULL)',
+ 'CREATE TABLE IF NOT EXISTS google_admin_challenges(hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), csrf TEXT NOT NULL, expires INTEGER NOT NULL)',
+
+ `CREATE TABLE IF NOT EXISTS enquiry_mail_outbox(enquiry_id TEXT PRIMARY KEY REFERENCES enquiries(id),status TEXT NOT NULL DEFAULT 'pending',attempts INTEGER NOT NULL DEFAULT 0,next_attempt INTEGER NOT NULL,first_attempt INTEGER,provider_id TEXT,last_code TEXT,lease_until INTEGER NOT NULL DEFAULT 0,lease_owner TEXT,template_version INTEGER NOT NULL DEFAULT 0)`,
  'CREATE TABLE IF NOT EXISTS media_bytes(id TEXT PRIMARY KEY REFERENCES media(id), bytes BLOB NOT NULL)',
  'CREATE TABLE IF NOT EXISTS setup_challenges(hash TEXT PRIMARY KEY, email TEXT NOT NULL, secret TEXT NOT NULL, csrf TEXT NOT NULL, expires INTEGER NOT NULL)',
  'CREATE INDEX IF NOT EXISTS sessions_expires ON sessions(expires)',
@@ -29,11 +37,12 @@ export async function openManagedStore(config){
  const client=postgres?createPostgresClient(config):createClient({url:config.databaseUrl||pathToFileURL(path.join(config.dataDir,'vertex.sqlite')).href,authToken:config.databaseToken});
  const context=new AsyncLocalStorage();
  const execute=(sql,args=[]) => (context.getStore()||client).execute({sql,args});
- try{if(postgres)await client.initialize([...schema,...additions]);else await client.batch([...schema,...additions],'write');
+ try{if(postgres)await client.initialize([...schema,...additions,'ALTER TABLE enquiry_mail_outbox ADD COLUMN IF NOT EXISTS template_version INTEGER NOT NULL DEFAULT 0']);else await client.batch([...schema,...additions],'write');
  if(!postgres){
  const mailColumns=(await client.execute('PRAGMA table_info(enquiry_mail_outbox)')).rows.map(r=>r.name);
  if(!mailColumns.includes('lease_until'))await client.execute('ALTER TABLE enquiry_mail_outbox ADD COLUMN lease_until INTEGER NOT NULL DEFAULT 0');
  if(!mailColumns.includes('lease_owner'))await client.execute('ALTER TABLE enquiry_mail_outbox ADD COLUMN lease_owner TEXT');
+ if(!mailColumns.includes('template_version'))await client.execute('ALTER TABLE enquiry_mail_outbox ADD COLUMN template_version INTEGER NOT NULL DEFAULT 0');
  }}catch(error){await client.close();throw error;}
  const db={prepare(sql){return {
   async get(...args){return (await execute(sql,args)).rows[0];},
@@ -55,6 +64,9 @@ export async function openManagedStore(config){
    {sql:'DELETE FROM sessions WHERE expires<? OR seen<?',args:[now,now-1800000]},
    {sql:'DELETE FROM limits WHERE expires<?',args:[now]},
    {sql:'DELETE FROM setup_challenges WHERE expires<?',args:[now]},
+   {sql:'DELETE FROM customer_sessions WHERE expires<? OR seen<?',args:[now,now-1800000]},
+   {sql:'DELETE FROM oauth_challenges WHERE expires<?',args:[now]},
+   {sql:'DELETE FROM google_admin_challenges WHERE expires<?',args:[now]},
   ],'write');},
   async hydrateMedia(){
    const media=await db.prepare('SELECT id,filename FROM media').all();
