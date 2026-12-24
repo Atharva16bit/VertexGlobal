@@ -57,5 +57,5 @@ test('account preview handles HTML API fallback without exposing a JSON parsing 
  assert.match(elements.get('account-message').textContent,/Account service is unavailable/);
  assert.equal(elements.get('account-login').hidden,false);
  assert.equal(elements.get('customer-google').disabled,true);
- assert.equal(elements.get('admin-google').disabled,true);
+ assert.equal(elements.has('admin-google'),false);
 });

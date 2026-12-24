@@ -2,13 +2,15 @@ import {createPostgresClient} from './postgres-client.mjs';
 import {createClient} from '@libsql/client';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {mkdir,writeFile,chmod,readFile} from 'node:fs/promises';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL,fileURLToPath} from 'node:url';
 import path from 'node:path';
-import {openStore} from './store.mjs';
+import {openStore,migrateRoles} from './store.mjs';
 import {seal,unseal} from './security.mjs';
 
 const tables=['users','sessions','state','limits','audit','enquiries','releases','media','media_bytes','setup_challenges','enquiry_mail_outbox','customers','customer_enquiries','admin_google'];
 const additions=[
+ 'CREATE TABLE IF NOT EXISTS team_invites(id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, role TEXT NOT NULL, hash TEXT UNIQUE NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL, creator INTEGER NOT NULL)',
+ 'CREATE TABLE IF NOT EXISTS invite_challenges(hash TEXT PRIMARY KEY, invite_id TEXT NOT NULL, secret TEXT NOT NULL, csrf TEXT NOT NULL, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS customers(id TEXT PRIMARY KEY, subject TEXT UNIQUE NOT NULL, profile TEXT NOT NULL, created INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1)',
  'CREATE TABLE IF NOT EXISTS customer_sessions(hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id), csrf TEXT NOT NULL, seen INTEGER NOT NULL, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS customer_enquiries(enquiry_id TEXT PRIMARY KEY REFERENCES enquiries(id), customer_id TEXT NOT NULL REFERENCES customers(id))',
@@ -34,10 +36,15 @@ export async function openManagedStore(config){
  const schema=bootstrap.db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name IN ('users','sessions','state','limits','audit','enquiries','releases','media')").all().map(r=>r.sql.replace('CREATE TABLE ','CREATE TABLE IF NOT EXISTS '));
  bootstrap.close();
  const postgres=/^postgres(?:ql)?:/.test(config.databaseUrl||'');
+ if(!postgres&&config.databaseUrl?.startsWith('file:')){
+  const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(fileURLToPath(config.databaseUrl),{timeout:5000});
+  try{migrateRoles(db);}finally{db.close();}
+ }
  const client=postgres?createPostgresClient(config):createClient({url:config.databaseUrl||pathToFileURL(path.join(config.dataDir,'vertex.sqlite')).href,authToken:config.databaseToken});
  const context=new AsyncLocalStorage();
  const execute=(sql,args=[]) => (context.getStore()||client).execute({sql,args});
- try{if(postgres)await client.initialize([...schema,...additions,'ALTER TABLE enquiry_mail_outbox ADD COLUMN IF NOT EXISTS template_version INTEGER NOT NULL DEFAULT 0']);else await client.batch([...schema,...additions],'write');
+ try{if(postgres)await client.initialize([...schema,...additions,'ALTER TABLE enquiry_mail_outbox ADD COLUMN IF NOT EXISTS template_version INTEGER NOT NULL DEFAULT 0',
+  `DO $$ BEGIN IF EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='users'::regclass AND conname='users_role_check' AND pg_get_constraintdef(oid) NOT LIKE '%manager%') THEN ALTER TABLE users DROP CONSTRAINT users_role_check; ALTER TABLE users ADD CONSTRAINT users_role_check CHECK(role IN ('owner','editor','manager','sales','viewer')); END IF; END $$`]);else await client.batch([...schema,...additions],'write');
  if(!postgres){
  const mailColumns=(await client.execute('PRAGMA table_info(enquiry_mail_outbox)')).rows.map(r=>r.name);
  if(!mailColumns.includes('lease_until'))await client.execute('ALTER TABLE enquiry_mail_outbox ADD COLUMN lease_until INTEGER NOT NULL DEFAULT 0');
@@ -67,6 +74,8 @@ export async function openManagedStore(config){
    {sql:'DELETE FROM customer_sessions WHERE expires<? OR seen<?',args:[now,now-1800000]},
    {sql:'DELETE FROM oauth_challenges WHERE expires<?',args:[now]},
    {sql:'DELETE FROM google_admin_challenges WHERE expires<?',args:[now]},
+   {sql:'DELETE FROM invite_challenges WHERE expires<?',args:[now]},
+   {sql:'DELETE FROM team_invites WHERE expires<?',args:[now]},
   ],'write');},
   async hydrateMedia(){
    const media=await db.prepare('SELECT id,filename FROM media').all();
