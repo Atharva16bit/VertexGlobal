@@ -90,11 +90,14 @@ const renderIngress =
 
 const forwardedHttps =
   req.headers['x-forwarded-proto'] === 'https';
+// Render's direct HTTP health probe need not pass through the HTTPS ingress.
+// The sole exception is an exact, read-only, non-sensitive readiness endpoint.
+const renderReadinessProbe = renderIngress && req.method === 'GET' && req.url === '/api/health';
 
 if (
   config.production &&
   !req.socket.encrypted &&
-  !((trusted || renderIngress) && forwardedHttps)
+  !((trusted || renderIngress) && forwardedHttps) && !renderReadinessProbe
 ) {
   json(res, 426, { error: 'HTTPS required.' });
   return;

@@ -8,12 +8,14 @@ for(const file of ['server/accounts.mjs','account/account.js','scripts/dev-local
 // Actual cache deletion during restart tests is still performed in the tests.
 const fixtureRoot=await mkdtemp(path.join(tmpdir(),'vertex-global-check-'));
 const testEnv={...process.env,TEMP:fixtureRoot,TMP:fixtureRoot,TMPDIR:fixtureRoot,VG_CHECK_FIXTURE_ROOT:fixtureRoot};
+// Remote integration tests run separately against a deliberately provisioned database.
+delete testEnv.VG_TEST_DATABASE_URL;
 let result=0;
 try{
  const motion=spawnSync(process.execPath,['--test','scripts/security.test.mjs'],{stdio:'inherit',env:testEnv});
  result=motion.status??1;
  if(result===0){
-  const admin=spawnSync(process.execPath,['--test','--test-concurrency=1','scripts/admin.test.mjs','scripts/cms.test.mjs','scripts/catalog.test.mjs','scripts/hosted.test.mjs','scripts/enquiry-mail.test.mjs','scripts/enquiry-submit.test.mjs','scripts/durable.test.mjs','scripts/postgres.test.mjs','scripts/accounts.test.mjs'],{stdio:'inherit',env:testEnv});
+  const admin=spawnSync(process.execPath,['--test','--test-concurrency=1','scripts/admin.test.mjs','scripts/cms.test.mjs','scripts/catalog.test.mjs','scripts/hosted.test.mjs','scripts/enquiry-mail.test.mjs','scripts/enquiry-submit.test.mjs','scripts/durable.test.mjs','scripts/postgres.test.mjs','scripts/accounts.test.mjs','scripts/restore.test.mjs'],{stdio:'inherit',env:testEnv});
   result=admin.status??1;
  }
 }finally{

@@ -27,9 +27,9 @@ test('home has one catalogue, immediately visible hero and a header enquiry entr
  assert.match(html,/class="enquiry-nav" href="\/contact\/"/);
  assert.equal([...html.matchAll(/class="product-grid home-products"/g)].length,1);
  assert.doesNotMatch(html,/class="handoff-categories"/);
- assert.match(html,/<img class="handoff-art-image" src="\/assets\/handoff-editorial.webp" srcset="\/assets\/handoff-editorial-small.webp 640w, \/assets\/handoff-editorial.webp 1254w"/);
+ assert.match(html,/<img class="handoff-art-image" src="\/assets\/handoff-editorial.webp" srcset="\/assets\/handoff-editorial-small.webp 640w, \/assets\/handoff-editorial-800.webp 800w, \/assets\/handoff-editorial-960.webp 960w, \/assets\/handoff-editorial.webp 1254w"/);
  assert.match(html,/alt="Two hands pass a continuous indigo fabric ribbon/);
- for(const asset of ['handoff-editorial.webp','handoff-editorial-small.webp']){
+ for(const asset of ['handoff-editorial.webp','handoff-editorial-small.webp','handoff-editorial-800.webp','handoff-editorial-960.webp']){
   const response=await fetch(origin+'/assets/'+asset);assert.equal(response.status,200);assert.equal(response.headers.get('content-type'),'image/webp');
   const bytes=Buffer.from(await response.arrayBuffer());assert.equal(bytes.subarray(0,4).toString(),'RIFF');assert.equal(bytes.subarray(8,12).toString(),'WEBP');
  }
@@ -38,7 +38,7 @@ test('home has one catalogue, immediately visible hero and a header enquiry entr
  const css=await (await fetch(origin+'/assets/styles.css')).text();
  assert.match(css,/color-scheme:only light/);
  const styleHash=createHash('sha256').update(css).digest('hex').slice(0,12);
- assert.ok(html.includes('/assets/styles.css?v=4.3.0-'+styleHash),'stylesheet URL must change whenever its contents change');
+ assert.ok(html.includes('/assets/styles.css?v='+JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version+'-'+styleHash),'stylesheet URL must change whenever its contents change');
  assert.match(css,/\.handoff-art\{position:absolute;z-index:0;[^}]*inset:0 0 0 auto/);
  assert.match(css,/\.handoff-art-image\{display:block;position:static;[^}]*opacity:1;visibility:visible/);
  assert.match(css,/\.handoff-art-mask::after\{content:"";[^}]*background:linear-gradient\(90deg/);

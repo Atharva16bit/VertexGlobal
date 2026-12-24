@@ -80,3 +80,6 @@ enquiries are not linked by email, which prevents unauthorized history access.
 The customer list and history currently display up to 100 records. All database
 changes are additive; the existing content, owner, records, and encryption key
 must be retained. Take a verified encrypted backup before deploying.
+
+## v4.3.1 release validation
+See [Operations and administrator guide](docs/OPERATIONS.md). Automated release-quality workflow checks dependencies, regression tests, a disposable localhost PostgreSQL database and multi-browser viewport smoke tests. Responsive hero variants are derived at build time from the existing approved artwork. No business functionality or visual layout redesign is introduced.

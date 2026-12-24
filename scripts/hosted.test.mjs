@@ -108,11 +108,11 @@ test('owner can download encrypted backup; anonymous requests cannot',async()=>{
  const restored=path.join(root,'restored');await restoreBackup(path.join(config.dataDir,'backups',backup.file),restored,key);
  const store=openStore(restored);assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM media_bytes').get().n,1);assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM enquiries').get().n,1);assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM enquiry_mail_outbox').get().n,1);store.close();
 });
-test('Render-specific HTTPS mode supports verified apex and still rejects absent forwarding',async()=>{
+test('Render health probes work directly; all other routes still require HTTPS forwarding',async()=>{
  const oldRender=process.env.RENDER,oldHost=process.env.RENDER_EXTERNAL_HOSTNAME;process.env.RENDER='true';process.env.RENDER_EXTERNAL_HOSTNAME='vertexglobal.onrender.com';
  const saved={production:config.production,origin:config.origin};config.production=true;config.origin='https://vertexglobals.in';
- const request=headers=>new Promise((resolve,reject)=>{const req=http.request(origin+'/api/health',{headers},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});req.on('error',reject);req.end();});
- try{assert.equal(await request({Host:'vertexglobals.in','X-Forwarded-Proto':'https'}),200);assert.equal(await request({Host:'vertexglobals.in'}),426);assert.equal(await request({Host:'attacker.example','X-Forwarded-Proto':'https'}),400);}
+ const request=(headers,route='/api/health')=>new Promise((resolve,reject)=>{const req=http.request(origin+route,{headers},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});req.on('error',reject);req.end();});
+ try{assert.equal(await request({Host:'vertexglobals.in','X-Forwarded-Proto':'https'}),200);assert.equal(await request({Host:'vertexglobals.in'}),200);assert.equal(await request({Host:'vertexglobals.in'},'/'),426);assert.equal(await request({Host:'vertexglobals.in'},'/api/admin/content'),426);assert.equal(await request({Host:'vertexglobals.in'},'/api/health?extra=1'),426);assert.equal(await request({Host:'attacker.example','X-Forwarded-Proto':'https'}),400);}
  finally{Object.assign(config,saved);if(oldRender===undefined)delete process.env.RENDER;else process.env.RENDER=oldRender;if(oldHost===undefined)delete process.env.RENDER_EXTERNAL_HOSTNAME;else process.env.RENDER_EXTERNAL_HOSTNAME=oldHost;}
 });
 

@@ -1,0 +1,11 @@
+# Release validation — 24 December 2026
+Candidate built from the v4.3.0 source at bd00525ac443079aab36b1cab25a026cfba0074d. No production credentials included. No live deployment performed for this candidate.
+
+- Internal test suite: 89 passed, 0 failed, 1 external PostgreSQL test marker skipped; separately provisioned real disposable localhost PostgreSQL integration: 22 passed, 0 failed.
+- Production dependency audit and full dependency audit: 0 reported vulnerabilities in the npm advisory response. Not a penetration-test certification.
+- Browser smoke: 320, 390, 768, 1440, 1920 CSS px; eight critical routes. Chromium and Firefox checked locally. WebKit installed but host GTK/Graphene dependencies missing; CI installs browser dependencies. Edge and physical iOS/Android devices still require actual-device checks.
+- Lighthouse mobile lab, local private home page, same tools before and after: performance 77 → 91; accessibility 96 → 100; best practices 100 → 100; LCP 4.5 s → 3.0 s; CLS 0.08 unchanged; transfer approximately 1148 KiB → 930 KiB. Lab results are not real-user metrics, and LCP remains above 2.5 s in this run. A smaller final accessible logo name was added after that measurement.
+- Responsive hero derivatives generated from approved artwork; no layout or branding changes except a small CTA label contrast adjustment. Corrected accessible names and preload priority.
+- Restore clears sessions and pending challenges; test database name safety and release check isolation enforced. Render health probe route supports exact non-sensitive internal request while protecting other endpoints.
+- Local tests exercise content publishing, rollback, media persistence across cache replacement and permissions. Live publish/rollback and upload on production deferred to the authorized post-deploy acceptance run. Earlier live enquiry and backup retrieval/recovery passed per operator evidence.
+- Render dashboard verified live commit bd00525 and Free tier; no deployment or new billing. Health check configuration and alert setup still need production acceptance after candidate deploy; no always-on backup host or external destination was supplied. Search Console ownership/indexing and production field performance not verified.

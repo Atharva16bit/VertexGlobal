@@ -17,7 +17,7 @@ test('production requires session pooler and rejects URI overrides',()=>{
 });
 if(process.env.VG_TEST_DATABASE_URL){
  const url=new URL(process.env.VG_TEST_DATABASE_URL);
- if(!['localhost','127.0.0.1','::1','[::1]'].includes(url.hostname))throw new Error('PostgreSQL tests require a disposable LOCAL database.');
+ if(!['postgres:','postgresql:'].includes(url.protocol)||!['localhost','127.0.0.1','::1','[::1]'].includes(url.hostname)||url.pathname!=='/vertex_test'||url.search||url.hash)throw new Error('PostgreSQL tests require a disposable LOCAL database named vertex_test.');
  // Deliberately reset only the local test schema, never a hosted database.
  const pg=await import('pg');const c=new pg.default.Client({connectionString:url.href});await c.connect();
  await c.query('DROP SCHEMA IF EXISTS vertex_private CASCADE');await c.end();

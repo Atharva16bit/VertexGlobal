@@ -3265,3 +3265,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #ad302b;outline-offset:4p
 @media (max-width:720px){.nav-wrap{gap:8px}.account-nav{order:2;min-width:44px;min-height:44px}.menu-button{order:3}.enquiry-nav{margin-left:auto}.header .brand{min-width:0}.header .brand img{flex-shrink:0}}
 @media (max-width:420px){.nav-wrap .menu-button span{display:none}.header .brand{font-size:.85rem;letter-spacing:-.025em}body[data-page="/"] .header .brand{font-size:clamp(.76rem,3.3vw,.95rem);letter-spacing:.02em}.header .brand img{width:28px;height:28px}.nav-wrap{gap:6px}}
 html{color-scheme:only light}
+
+/* Keep small CTA text above WCAG AA contrast without changing the brand palette. */
+.cta-section .eyebrow{color:#a72e20}
