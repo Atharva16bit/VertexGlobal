@@ -17,7 +17,7 @@ const supabaseFetch=async (raw,options)=>{
   const {auth_code,code_verifier}=JSON.parse(options.body),flow=flows.get(auth_code);
   if(!flow||flow.bad||createHash('sha256').update(code_verifier).digest('base64url')!==flow.challenge)return Response.json({msg:'Invalid code or verifier',code:'bad_code_verifier'},{status:400});
   flows.delete(auth_code);
-  const email=flow.email,identity_data={sub:flow.subject,email,email_verified:!flow.unverified,name:'QA'};
+  const email=flow.email,identity_data={sub:flow.subject,email,email_verified:!flow.unverified,name:'QA',picture:'https://lh3.googleusercontent.com/fixture-photo'};
   const user={id:randomUUID(),aud:'authenticated',role:'authenticated',email,email_confirmed_at:new Date().toISOString(),app_metadata:{provider:'google',providers:['google']},user_metadata:{sub:'forged',email_verified:true,role:'owner'},identities:[{provider:flow.provider||'google',identity_data}]};
   const token=randomUUID();access.set(token,{user,unavailable:flow.unavailable});
   return Response.json({access_token:token,refresh_token:randomUUID(),expires_in:3600,token_type:'bearer',user});
@@ -63,6 +63,9 @@ test('customer Supabase OAuth validates PKCE, verified identity and replay, sepa
  const r=await begin('customer','a','a@example.com');assert.equal(r.headers.get('location'),'/account/');
  const a=getCookie(r,'vg_customer'),session=await (await call('/api/account/session','GET',undefined,a)).json();
  assert.equal(session.profile.email,'a@example.com');assert.equal(access.size,0);
+ assert.equal(session.profile.avatar,'https://lh3.googleusercontent.com/fixture-photo');
+ assert.deepEqual(await (await call('/api/account/header')).json(),{signedIn:false});
+ const header=await (await call('/api/account/header','GET',undefined,a)).json();assert.equal(header.avatar,session.profile.avatar);assert.equal(header.email,'a@example.com');assert.equal(header.signedIn,true);
  assert.equal((await call('/api/admin/customers','GET',undefined,a)).status,401);
  assert.equal((await call('/api/account/profile','PUT',{role:'owner'},a,session.csrf)).status,400);
  assert.equal((await call('/api/account/profile','PUT',{saved:['onions']},a,'wrong')).status,403);
@@ -84,7 +87,7 @@ test('linked Google administrator requires fresh TOTP; owner can revoke customer
  assert.match((await begin('link','owner','owner@example.com',{owner})).headers.get('location'),/google=linked/);
  assert.match((await begin('link','different','owner@example.com',{owner})).headers.get('location'),/error=signin/);
  assert.match((await begin('admin','different','owner@example.com')).headers.get('location'),/error=signin/);
- const start=await begin('admin','owner','owner@example.com');assert.match(start.headers.get('location'),/admin=verify/);
+ const start=await begin('admin','owner','owner@example.com');assert.match(start.headers.get('location'),/admin\/google-verify/);
  const mfa=getCookie(start,'vg_google_mfa'),challenge=await (await call('/api/account/google/mfa','GET',undefined,mfa)).json();
  assert.equal((await call('/api/admin/customers','GET',undefined,mfa)).status,401);
  const res=await call('/api/account/google/mfa','POST',{code:totp(secret)},mfa,challenge.csrf);assert.equal(res.status,200);

@@ -7,7 +7,7 @@ export function revokeRestoredSessions(db){
  const existing=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(r=>r.name));
  db.exec('BEGIN');
  try{
-  for(const table of ['sessions','customer_sessions','oauth_challenges','google_admin_challenges','setup_challenges']){
+  for(const table of ['sessions','customer_sessions','oauth_challenges','google_admin_challenges','setup_challenges','team_invites','invite_challenges']){
    if(existing.has(table))db.exec('DELETE FROM '+table);
   }
   db.exec('COMMIT');

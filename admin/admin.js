@@ -4,7 +4,11 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const workspace = $('#workspace');
   const loginForm = $('#login-form');
-  const OWNER_VIEWS = new Set(['enquiries', 'publish', 'audit', 'analytics', 'team', 'integrations', 'backups', 'customers']);
+  const ACCESS = {owner:['overview','pages','products','media','seo','enquiries','analytics','customers','publish','team','integrations','audit','backups','settings'],manager:['overview','pages','products','media','seo','enquiries','analytics','customers','publish','settings'],editor:['overview','pages','products','media','seo','settings'],sales:['overview','enquiries','analytics','settings'],viewer:['overview','settings']};
+  const ROLE_LABELS={owner:'Owner',manager:'Manager',editor:'Content editor',sales:'Sales executive',viewer:'Viewer'};
+  const allowed=view=>Boolean(user&&Object.hasOwn(ACCESS,user.role)&&ACCESS[user.role].includes(view));
+  const roleOptions=role=>Object.entries(ROLE_LABELS).filter(([id])=>id!=='owner').map(([id,label])=>'<option value="'+id+'"'+(id===role?' selected':'')+'>'+label+'</option>').join('');
+  const updateNavigation=()=>document.querySelectorAll('.sidebar [data-view]').forEach(el=>{el.hidden=!allowed(el.dataset.view);});
   const VIEWS = new Set(['overview', 'pages', 'products', 'media', 'seo', 'enquiries', 'analytics', 'publish', 'team', 'integrations', 'audit', 'backups', 'settings', 'customers']);
   const STATUS_LABELS = { new: 'New', contacted: 'Contacted', closed: 'Closed' };
   const EMAIL_LABELS = { pending: 'Queued', accepted: 'Accepted by email service', review: 'Needs review' };
@@ -107,11 +111,11 @@
     $('#login-screen').hidden = true;
     $('#admin-shell').hidden = false;
     loginForm.reset();
-    $('#account-label').textContent = user.email + ' · ' + user.role;
-    document.querySelectorAll('[data-owner]').forEach(el => { el.hidden = user.role !== 'owner'; });
+    $('#account-label').textContent = user.email + ' · ' + (ROLE_LABELS[user.role]||user.role);
+    updateNavigation();
     workspace.innerHTML = '<p>Loading workspace…</p>';
     try {
-      await loadContent();
+      if(allowed('pages')) await loadContent();
       await render('overview');
     } catch (err) {
       if (user) workspace.innerHTML = '<section class="panel"><h1>Workspace unavailable</h1><p>Try loading the dashboard again.</p><button type="button" data-view="overview">Retry</button></section>';
@@ -171,6 +175,7 @@
 
   async function overview() {
     const stats = await api('/api/admin/overview');
+    if(!content){categories=Object.fromEntries((stats.categories||[]).map(p=>[p.id,p.name]));releaseMode=stats.public?'Public release mode':'Private review · noindex';}
     return head('Overview', 'Manage content and review business activity.', button('Refresh','data-view="overview"')) +
       `<div class="cards">
         ${metric('Product categories', stats.productCategories)}
@@ -179,10 +184,10 @@
         ${stats.enquiries ? metric('New enquiries', stats.enquiries.new, 'All recorded website enquiries') + metric('Enquiries in last 30 days', stats.enquiries.last30Days) + metric('Total enquiries', stats.enquiries.total) : ''}
       </div>
       <section class="panel"><h2>Quick actions</h2><div class="actions">
-        ${button('Edit pages', 'data-view="pages" class="primary"')}
-        ${button('Edit products', 'data-view="products"')}
-        ${button('Upload images', 'data-view="media"')}
-        ${user.role === 'owner' ? button('Review enquiries', 'data-view="enquiries"') + button('Review publishing', 'data-view="publish"') : ''}
+        ${allowed('pages')?button('Edit pages', 'data-view="pages" class="primary"'):''}
+        ${allowed('products')?button('Edit products', 'data-view="products"'):''}
+        ${allowed('media')?button('Upload images', 'data-view="media"'):''}
+        ${allowed('enquiries')?button('Review enquiries','data-view="enquiries"'):''}${allowed('publish')?button('Review publishing','data-view="publish"'):''}
       </div></section>
       <section class="panel"><h2>Website</h2><p><strong>vertexglobals.in</strong></p>
       <p>${escape(stats.public ? 'Public release mode' : 'Private review · noindex')} · ${stats.activeRelease ? 'Published version available' : 'Original website build'}</p>
@@ -245,13 +250,15 @@
   }
 
   async function team() {
-    const data = await api('/api/admin/team');
-    const rows = data.accounts.map(a => `<tr><td>${escape(a.email)}${a.self ? ' (you)' : ''}</td><td>${escape(a.role)}</td><td>${a.active ? 'Active' : 'Inactive'}</td>
-      <td>${a.role === 'editor' && !a.self ? button('Revoke sessions',`data-revoke-editor="${escape(a.id)}"`) : '—'}</td></tr>`).join('');
-    return head('Team & access', 'Review access and sign editors out of existing sessions.', button('Refresh','data-view="team"')) +
-      `<section class="panel">${table(['Account','Role','Status','Action'],rows || emptyRow(4,'No accounts.'))}
-      ${data.hasMore ? '<p>Showing the first 100 accounts.</p>' : ''}
-      <p class="muted">Revoking sessions signs an editor out; it does not deactivate the account. Account creation, role changes, password reset and authenticator recovery remain protected operator actions.</p></section>`;
+    const data=await api('/api/admin/team');
+    const rows=data.accounts.map(a=>`<tr><td>${escape(a.email)}${a.self?' (you)':''}</td><td>${escape(ROLE_LABELS[a.role]||a.role)}</td><td>${a.active?'Active':'Inactive'}</td><td>${a.role==='owner'?'Protected':button('Manage access',`data-team-member="${escape(a.id)}" data-role="${escape(a.role)}" data-active="${a.active}" data-email="${escape(a.email)}"`)+' '+button('Revoke sessions',`data-revoke-editor="${escape(a.id)}"`)}</td></tr>`).join('');
+    const invites=(data.invites||[]).map(i=>`<tr><td>${escape(i.email)}</td><td>${escape(ROLE_LABELS[i.role])}</td><td>${escape(date(i.expires))}</td><td>${button('Cancel invitation',`data-cancel-invite="${escape(i.id)}"`)}</td></tr>`).join('');
+    return head('Team & access','Invite employees and manage permissions.',button('Refresh','data-view="team"'))+
+      `<section class="panel"><h2>Invite a member</h2><p class="muted">Create a private, single-use invitation. Share the link securely with the intended employee. It expires in 24 hours; creating a new link for the same email revokes the previous one.</p>
+      <form id="team-invite"><div class="grid"><label>Email<input name="email" type="email" maxlength="150" required></label><label>Role<select name="role">${roleOptions('editor')}</select></label><label>Fresh owner authenticator code<input name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label></div><button class="primary" type="submit">Create invitation</button></form>
+      <div id="team-invite-result" hidden><p>Copy the private invitation link now. It is not stored in readable form.</p><label>Invitation link<input id="team-link" readonly></label><button type="button" id="copy-team-link">Copy link</button></div></section>
+      <section class="panel"><h2>Employees</h2>${table(['Account','Role','Status','Action'],rows||emptyRow(4,'No accounts.'))}<div id="team-editor" hidden></div></section>
+      <section class="panel"><h2>Pending invitations</h2>${table(['Email','Role','Expires','Action'],invites||emptyRow(4,'No pending invitations.'))}<div id="team-cancel" hidden></div></section>`;
   }
 
   async function customers() {
@@ -454,14 +461,14 @@
     return head('Settings', 'Your account and access information.') +
       `<section class="panel"><h2>Your account</h2><p>${escape(user.email)} · ${escape(user.role)}</p>
       <p>Password and authenticator recovery are managed by the trusted operator through the setup process.</p>
-      <p>Sign out from the sidebar when using a shared computer.</p><p>Link your verified Google identity using your existing administrator session. Google sign-in still requires your authenticator.</p><button type="button" id="link-google">Link Google account</button></section>
+      <p>Sign out from the sidebar when using a shared computer.</p></section>
       ${user.role === 'owner' ? `<section class="panel"><h2>Administration</h2><div class="actions">${button('Team & access','data-view="team"')}${button('Security & audit','data-view="audit"')}${button('Backups','data-view="backups"')}</div></section>` : ''}`;
   }
 
   async function render(next) {
     if (!user || !VIEWS.has(next)) return;
-    if (OWNER_VIEWS.has(next) && user.role !== 'owner') throw new Error('Owner access required.');
-    if (!content) await loadContent();
+    if (!allowed(next)) throw new Error('Permission required.');
+    if (!content && allowed('pages')) await loadContent();
     const renderer = { overview, pages, products, media: mediaLibrary, seo, enquiries: inbox, analytics, publish: publishing, team, integrations, audit, backups, settings, customers }[next];
     const html = await renderer();
     if (!user) return;
@@ -515,7 +522,7 @@
 
   document.addEventListener('submit', event => {
     const form = event.target;
-    if (!['login-form', 'product-form', 'seo-form', 'page-form'].includes(form.id)) return;
+    if (!['login-form', 'product-form', 'seo-form', 'page-form', 'team-invite', 'team-edit', 'team-cancel-form'].includes(form.id)) return;
     event.preventDefault();
     if (locked || !form.reportValidity()) return;
     const trigger = event.submitter;
@@ -526,6 +533,12 @@
         }) });
         await signedIn(data);
       }, trigger);
+    } else if(form.id==='team-invite'){
+      run(async()=>{const data=await api('/api/admin/team/invite',{method:'POST',body:JSON.stringify({email:form.elements.email.value,role:form.elements.role.value,code:form.elements.code.value})});await render('team');$('#team-link').value=data.url;$('#team-invite-result').hidden=false;message('Invitation created. Share the link privately.');},trigger);
+    } else if(form.id==='team-edit'){
+      run(async()=>{await api('/api/admin/team/'+form.dataset.id,{method:'PUT',body:JSON.stringify({role:form.elements.role.value,active:form.elements.active.checked,code:form.elements.code.value})});await render('team');message('Employee access updated; old sessions revoked.');},trigger);
+    } else if(form.id==='team-cancel-form'){
+      run(async()=>{await api('/api/admin/team/invites/'+form.dataset.id+'/cancel',{method:'POST',body:JSON.stringify({code:form.elements.code.value})});await render('team');message('Invitation cancelled.');},trigger);
     } else if (form.id === 'product-form') run(() => saveProduct(form), trigger);
     else if (form.id === 'page-form') run(() => savePages(form), trigger);
     else run(() => saveSeo(form), trigger);
@@ -562,7 +575,13 @@
       setDirty(true);
     } else if (target.id === 'upload-image') run(() => uploadImage(false), target);
     else if (target.id === 'library-upload') run(() => uploadImage(true), target);
-    else if (target.id==='link-google') run(async()=>{const result=await api('/api/account/google/link',{method:'POST',body:'{}'});location.assign(result.url);},target);
+    else if(target.id==='copy-team-link'){navigator.clipboard.writeText($('#team-link').value).then(()=>message('Private link copied.')).catch(()=>{$('#team-link').select();message('Select and copy the link manually.');});}
+    else if(target.dataset.teamMember){
+      const panel=$('#team-editor');panel.hidden=false;panel.innerHTML=`<h3>Manage ${escape(target.dataset.email)}</h3><form id="team-edit" data-id="${escape(target.dataset.teamMember)}"><label>Role<select name="role">${roleOptions(target.dataset.role)}</select></label><label><input type="checkbox" name="active" ${target.dataset.active==='true'?'checked':''}> Active account</label><label>Fresh owner authenticator code<input name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label><button type="submit" class="primary">Save access</button></form>`;panel.scrollIntoView({block:'nearest'});
+    }
+    else if(target.dataset.cancelInvite){
+      const panel=$('#team-cancel');panel.hidden=false;panel.innerHTML=`<form id="team-cancel-form" data-id="${escape(target.dataset.cancelInvite)}"><label>Fresh owner authenticator code<input name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label><button type="submit">Confirm cancellation</button></form>`;panel.scrollIntoView({block:'nearest'});
+    }
     else if(target.dataset.customerAccess){
       const active=target.dataset.active==='true';
       if(!confirm(active?'Reactivate this customer?':'Suspend this customer and revoke their sessions?'))return;

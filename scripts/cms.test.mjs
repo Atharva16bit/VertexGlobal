@@ -603,7 +603,7 @@ test("expanded admin navigation and page save wire to the matching APIs", async 
     await editor.click(view);
     assert.match(
       editor.nodes.get("#error").textContent,
-      /Owner access required/,
+      /Permission required/,
     );
   }
   assert.equal(

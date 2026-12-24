@@ -1,3 +1,5 @@
+import {roles,allows,routePermission} from './roles.mjs';
+import {teamAction,acceptInvite} from './team.mjs';
 import {createAccounts} from './accounts.mjs';
 import {createEnquiryMailer} from './enquiry-mail.mjs';
 import http from 'node:http';
@@ -52,7 +54,7 @@ export async function createApplication(config){
  async function root(){const id=(await store.get('active'));return id?path.join(config.dataDir,'releases',id,'site'):path.join(projectRoot,'dist');}
  function cookie(res,name,value,age=28800){res.appendHeader('Set-Cookie',`${name}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${config.production?'; Secure':''}`);}
  const mediaPaths=async()=>(await db.prepare('SELECT filename FROM media').all()).map(m=>'/assets/uploads/'+m.filename);
- async function session(req){const raw=req.cookies[config.cookieName];if(!raw||raw.length>100)return null;const row=(await db.prepare('SELECT s.*,u.email,u.role,u.active FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=?').get(hash(raw)));const now=Date.now();if(!row||!row.active||!['owner','editor'].includes(row.role)||row.expires<now||row.seen<now-1800000)return null;(await db.prepare('UPDATE sessions SET seen=? WHERE hash=?').run(now,row.hash));return row;}
+ async function session(req){const raw=req.cookies[config.cookieName];if(!raw||raw.length>100)return null;const row=(await db.prepare('SELECT s.*,u.email,u.role,u.active FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=?').get(hash(raw)));const now=Date.now();if(!row||!row.active||!roles.includes(row.role)||row.expires<now||row.seen<now-1800000)return null;(await db.prepare('UPDATE sessions SET seen=? WHERE hash=?').run(now,row.hash));return row;}
  async function authorize(req,res,owner=false){const s=await session(req);if(!s){json(res,401,{error:'Sign in required.'});return null;}if(owner&&s.role!=='owner'){json(res,403,{error:'Owner permission required.'});return null;}if(!['GET','HEAD'].includes(req.method)&&!safeEqual(req.headers['x-csrf-token']||'',s.csrf)){json(res,403,{error:'Refresh the page and try again.'});return null;}return s;}
  function json(res,status,value){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(value));}
  async function body(req,max=32000){if(Number(req.headers['content-length'])>max)throw Object.assign(new Error('Request too large.'),{status:413});let size=0;const parts=[];for await(const chunk of req){size+=chunk.length;if(size>max)throw Object.assign(new Error('Request too large.'),{status:413});parts.push(chunk);}return Buffer.concat(parts);}
@@ -110,6 +112,7 @@ if (
  if(route==='/api/health'&&req.method==='GET'){try{await db.prepare('SELECT 1 AS ready').get();json(res,200,{status:'ok'});}catch{json(res,503,{status:'unavailable'});}return;}
  if(route.startsWith('/api/')&&Date.now()-lastPrune>60000){await store.prune();lastPrune=Date.now();}
  if(await handleSetup({req,res,route,store,config,input,json,cookie,limit}))return;
+ if(await acceptInvite({req,res,route,store,config,input,json,cookie,limit}))return;
  if(await accounts.handle({req,res,route,url,input,json,limit,authorize,cookie}))return;
  if(route==='/api/login'&&req.method==='POST'){
  if(!(await limit(req,res,'login',10,900000)))return;
@@ -120,7 +123,7 @@ if (
  let user,valid=false;try{user=(await db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(email));const fake=(await store.get('dummyHash'));if(user||fake)valid=await verifyPassword(data.password,user?.password_hash||fake);}finally{hashing=false;}
  const counter=user&&valid?verifyTotp(unseal(user.totp_secret,config.key),data.code,user.last_counter):null;
  if(!user||!valid||counter===null){(await store.log(null,'login_failed'));json(res,401,{error:'Invalid sign-in details.'});return;}
- const changed=(await db.prepare('UPDATE users SET last_counter=? WHERE id=? AND last_counter<?').run(counter,user.id,counter));if(!changed.changes){json(res,401,{error:'Invalid sign-in details.'});return;}
+ const changed=(await db.prepare('UPDATE users SET last_counter=? WHERE id=? AND active=1 AND last_counter<?').run(counter,user.id,counter));if(!changed.changes){json(res,401,{error:'Invalid sign-in details.'});return;}
  const raw=token(),csrf=token(),now=Date.now();(await db.prepare('INSERT INTO sessions(hash,user_id,csrf,created,seen,expires) VALUES(?,?,?,?,?,?)').run(hash(raw),user.id,csrf,now,now,now+8*3600000));cookie(res,config.cookieName,raw);(await store.log(user.id,'login'));json(res,200,{user:{email:user.email,role:user.role},csrf});return;
  }
  if(route==='/api/session'&&req.method==='GET'){const s=await authorize(req,res);if(s)json(res,200,{user:{email:s.email,role:s.role},csrf:s.csrf});return;}
@@ -145,10 +148,8 @@ if (
  }
  if(route==='/api/enquiries/receipt'&&req.method==='GET'){const raw=req.cookies.vg_receipt||'';const found=raw.length<=100?(await db.prepare('SELECT id FROM enquiries WHERE receipt_hash=? AND receipt_expires>?').get(hash(raw),Date.now())):null;json(res,found?200:404,found?{reference:found.id}:{error:'No recent submission found in this browser.'});return;}
  if(route.startsWith('/api/admin/')){
- // Default to owner-only access for new admin routes. Editors may manage
- // drafts and media, and read their own role-appropriate overview.
- const editorRoute=route==='/api/admin/content'||route==='/api/admin/media'||route.startsWith('/api/admin/media/')||route==='/api/admin/overview';
- const s=await authorize(req,res,!editorRoute);if(!s)return;
+ const s=await authorize(req,res);if(!s)return;
+ if(!allows(s.role,routePermission(route))){json(res,403,{error:'Permission required.'});return;}
  if(!(await limit(req,res,'admin',120,60000)))return;
 
  if(route==='/api/admin/customers'&&req.method==='GET'){
@@ -167,8 +168,8 @@ if (
   const activeRelease=await store.get('active');
   const {n:mediaCount}=await db.prepare('SELECT COUNT(*) AS n FROM media').get();
   const overview={draftRevision:draft.revision,productCategories:draft.products.length,
-   mediaCount:Number(mediaCount),activeRelease,public:config.publicSite,publishing};
-  if(s.role==='owner'){
+   mediaCount:Number(mediaCount),activeRelease,public:config.publicSite,publishing,categories:categories.map(({id,name})=>({id,name}))};
+  if(allows(s.role,'enquiries')){
    const rows=await db.prepare('SELECT status,COUNT(*) AS n FROM enquiries GROUP BY status').all();
    const counts={total:0,new:0,contacted:0,closed:0};
    for(const row of rows){
@@ -181,12 +182,7 @@ if (
   json(res,200,overview);return;
  }
 
- // Owner-only team directory. Never select hashes, authenticator secrets,
- // CSRF tokens, session tokens or challenge data.
- if(route==='/api/admin/team'&&req.method==='GET'){
-  const accounts=await db.prepare('SELECT id,email,role,active FROM users ORDER BY id LIMIT 101').all();
-  json(res,200,{accounts:accounts.slice(0,100).map(a=>({id:a.id,email:a.email,role:a.role,active:Boolean(a.active),self:a.id===s.user_id})),hasMore:accounts.length>100});return;
- }
+ if(await teamAction({route,req,res,s,store,config,input,json,limit}))return;
  // Revoke editor sessions only. Owner account creation and recovery remain
  // privileged operator actions, not browser operations.
  const revokeMatch=route.match(/^\/api\/admin\/team\/([1-9][0-9]{0,14})\/revoke-sessions$/);
@@ -196,13 +192,13 @@ if (
   const result=await store.transaction(async()=>{
    const account=await db.prepare('SELECT id,role FROM users WHERE id=?').get(id);
    if(!account)return 'missing';
-   if(account.role!=='editor'||account.id===s.user_id)return 'forbidden';
+   if(account.role==='owner'||account.id===s.user_id)return 'forbidden';
    await db.prepare('DELETE FROM sessions WHERE user_id=?').run(id);
    await store.log(s.user_id,'editor_sessions_revoked',id);
    return 'ok';
   });
   if(result==='missing'){json(res,404,{error:'Account not found.'});return;}
-  if(result==='forbidden'){json(res,403,{error:'Only editor sessions can be revoked here.'});return;}
+  if(result==='forbidden'){json(res,403,{error:'Only employee sessions can be revoked here.'});return;}
   json(res,200,{ok:true});return;
  }
 
@@ -254,6 +250,7 @@ if (
    await store.transaction(async()=>{
     // Verify the revision and release again after the build. The persistent
     // transaction serializes mutations even when more than one worker exists.
+    const actor=await db.prepare('SELECT role,active FROM users WHERE id=?').get(s.user_id);if(!actor?.active||!allows(actor.role,'publish'))throw Object.assign(new Error('Permission changed.'),{status:403});
     const latest=await store.get('draft');
     if(latest.revision!==snapshot.revision||(await store.get('active'))!==previousActive)throw Object.assign(new Error('The draft or active release changed. Reload before publishing.'),{status:409});
     await db.prepare('INSERT INTO releases(id,created,actor,snapshot) VALUES(?,?,?,?)').run(id,Date.now(),s.user_id,JSON.stringify(snapshot));
@@ -281,6 +278,7 @@ if (
    if(!rebuilt)await stat(path.join(config.dataDir,'releases',target,'site/index.html')).catch(()=>buildRelease(draft,target));
    const snapshot=JSON.stringify(draft);
    await store.transaction(async()=>{
+    const actor=await db.prepare('SELECT role,active FROM users WHERE id=?').get(s.user_id);if(!actor?.active||!allows(actor.role,'publish'))throw Object.assign(new Error('Permission changed.'),{status:403});
     if((await store.get('draft')).revision!==priorRevision||(await store.get('active'))!==priorActive)throw Object.assign(new Error('The draft or active release changed. Reload before restoring.'),{status:409});
     draft.revision=priorRevision+1;
     if(rebuilt)await db.prepare('INSERT INTO releases(id,created,actor,snapshot) VALUES(?,?,?,?)').run(target,Date.now(),s.user_id,snapshot);
@@ -340,6 +338,10 @@ if (
  if(route==='/admin'){res.writeHead(308,{Location:'/admin/'});res.end();return;}
  if(route==='/admin/setup/'||route==='/admin/setup'){await serve(req,res,path.join(adminRoot,'setup.html'));return;}
  if(['/admin/setup.js'].includes(route)){await serve(req,res,path.join(adminRoot,'setup.js'));return;}
+ if(route==='/admin/invite/'||route==='/admin/invite'){res.setHeader('Referrer-Policy','no-referrer');await serve(req,res,path.join(adminRoot,'invite.html'));return;}
+ if(route==='/admin/invite.js'){await serve(req,res,path.join(adminRoot,'invite.js'));return;}
+ if(route==='/admin/google-verify/'){await serve(req,res,path.join(adminRoot,'google-verify.html'));return;}
+ if(route==='/admin/google-verify.js'){await serve(req,res,path.join(adminRoot,'google-verify.js'));return;}
  if(route==='/admin/'){await serve(req,res,path.join(adminRoot,'index.html'));return;}
  if(['/admin/admin.css','/admin/admin.js'].includes(route)){await serve(req,res,path.join(adminRoot,path.basename(route)));return;}
  const publicRoot=await root();

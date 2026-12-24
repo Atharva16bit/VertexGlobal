@@ -5,6 +5,10 @@ import {categories} from '../src/catalog.mjs';
 const ids=new Set(categories.map(c=>c.id));
 const TTL=600000;
 const names=['name','company','country'];
+export function googleAvatar(value){
+ if(typeof value!=='string'||value.length>2048)return '';
+ try{const u=new URL(value);return u.origin==='https://lh3.googleusercontent.com'&&!u.username&&!u.password&&!u.hash?u.href:'';}catch{return '';}
+}
 const fail=message=>Object.assign(new Error(message),{status:400});
 const redirect=(res,location)=>{res.writeHead(303,{Location:location,'Referrer-Policy':'no-referrer'});res.end();};
 function parseObject(raw){if(!raw||typeof raw!=='object'||Array.isArray(raw))throw fail('Invalid account data.');return raw;}
@@ -17,7 +21,7 @@ function googleIdentity(user){
  if(!Array.isArray(identities)||identities.length!==1||identities[0].provider!=='google')throw fail('Google-only identity required.');
  const identity=identities[0].identity_data;
  if(!identity||identity.email_verified!==true||typeof identity.sub!=='string'||!identity.sub||identity.sub.length>255||typeof identity.email!=='string'||identity.email.length>254||!user.email_confirmed_at||typeof user.email!=='string'||user.email.toLowerCase()!==identity.email.toLowerCase())throw fail('Google identity could not be verified.');
- return {subject:hash(identity.sub),email:identity.email.toLowerCase(),name:typeof identity.name==='string'?identity.name.slice(0,120):''};
+ return {subject:hash(identity.sub),email:identity.email.toLowerCase(),name:typeof identity.name==='string'?identity.name.slice(0,120):'',avatar:googleAvatar(identity.picture||identity.avatar_url)};
 }
 export function createAccounts({store,config}){
  const db=store.db,supabase=config.supabaseAuth||{},enabled=Boolean(supabase.url&&supabase.publishableKey),transport=config.supabaseFetch||fetch;
@@ -97,15 +101,15 @@ export function createAccounts({store,config}){
      if(!admin||admin.email!==identity.email)throw fail('Administrator identity not linked.');
      const challenge=token(),csrf=token();
      await db.prepare('INSERT INTO google_admin_challenges(hash,user_id,csrf,expires) VALUES(?,?,?,?)').run(hash(challenge),admin.id,csrf,now+300000);
-     setCookie(res,mfaCookie,challenge,300);redirect(res,'/account/?admin=verify');return true;
+     setCookie(res,mfaCookie,challenge,300);redirect(res,'/admin/google-verify/');return true;
     }
     // Customer identity is independent of the admin users table.
-    const profile=seal(JSON.stringify({email:identity.email,name:identity.name,company:'',country:'',saved:[]}),config.key);
+    const profile=seal(JSON.stringify({email:identity.email,name:identity.name,company:'',country:'',saved:[],avatar:identity.avatar}),config.key);
     const id=randomUUID();
     await db.prepare('INSERT INTO customers(id,subject,profile,created,active) VALUES(?,?,?,?,1) ON CONFLICT(subject) DO NOTHING').run(id,identity.subject,profile,now);
     const account=await db.prepare('SELECT id,active,profile FROM customers WHERE subject=?').get(identity.subject);
     if(!account?.active)throw fail('Account unavailable.');
-    const current=read(account);if(current.email!==identity.email){current.email=identity.email;await db.prepare('UPDATE customers SET profile=? WHERE id=?').run(seal(JSON.stringify(current),config.key),account.id);}
+    const current=read(account);if(current.email!==identity.email||current.avatar!==identity.avatar){current.email=identity.email;current.avatar=identity.avatar;await db.prepare('UPDATE customers SET profile=? WHERE id=?').run(seal(JSON.stringify(current),config.key),account.id);}
     const raw=token(),csrf=token();await db.prepare('INSERT INTO customer_sessions(hash,customer_id,csrf,seen,expires) VALUES(?,?,?,?,?)').run(hash(raw),account.id,csrf,now,now+28800000);
     setCookie(res,sessionCookie,raw,28800);await store.log(null,'customer_google_login',account.id);redirect(res,'/account/');return true;
    }catch{await store.log(null,'google_signin_failed');redirect(res,'/account/?error=signin');return true;}
@@ -127,6 +131,11 @@ export function createAccounts({store,config}){
     await store.log(challenge.user_id,'google_admin_login');return true;
    });
    if(!ok){json(res,401,{error:'Use a fresh authenticator code.'});return true;}setCookie(res,mfaCookie,'',0);cookie(res,config.cookieName,session);json(res,200,{redirect:'/admin/'});return true;
+  }
+  if(route==='/api/account/header'&&req.method==='GET'){
+   const s=await customer(req);if(!s){json(res,200,{signedIn:false});return true;}
+   const {name,email,avatar}=read(s);
+   json(res,200,{signedIn:true,name,email,avatar:googleAvatar(avatar),csrf:s.csrf});return true;
   }
   if(route==='/api/account/session'&&req.method==='GET'){
    const s=await requireCustomer(req,res,json);if(!s)return true;const profile=read(s);

@@ -57,4 +57,18 @@ if(process.env.VG_TEST_DATABASE_URL){
    await assert.rejects(()=>importLocalDatabase(store,dir+'/source/vertex.sqlite',key),/not empty/);
   }finally{await store?.close();await cleanupFixture(dir);}
  });
+ test('PostgreSQL role migration expands legacy constraint and preserves existing users',async()=>{
+  const {openManagedStore}=await import('../server/managed-store.mjs');
+  const {mkdtemp}=await import('node:fs/promises');const {tmpdir}=await import('node:os');
+  const dir=await mkdtemp(tmpdir()+'/vg-pg-roles-');let store;
+  const raw=new pg.default.Client({connectionString:url.href});await raw.connect();
+  try{
+   await raw.query("ALTER TABLE vertex_private.users DROP CONSTRAINT users_role_check; ALTER TABLE vertex_private.users ADD CONSTRAINT users_role_check CHECK(role IN ('owner','editor'))");
+   const before=await raw.query('SELECT id,email,role FROM vertex_private.users ORDER BY id');
+   store=await openManagedStore({dataDir:dir,databaseUrl:url.href,key:Buffer.alloc(32,8)});
+   assert.deepEqual((await raw.query('SELECT id,email,role FROM vertex_private.users ORDER BY id')).rows,before.rows);
+   for(const role of ['manager','sales','viewer'])await store.db.prepare('INSERT INTO users(email,password_hash,role,totp_secret) VALUES(?,?,?,?)').run('role-'+role+'@example.com','fixture',role,'fixture');
+   await assert.rejects(()=>store.db.prepare("UPDATE users SET role='invented' WHERE email=?").run('role-sales@example.com'));
+  }finally{await store?.close();await raw.end();await cleanupFixture(dir);}
+ });
 }else test('PostgreSQL integration requires a disposable local server',{skip:'Set VG_TEST_DATABASE_URL to a disposable localhost PostgreSQL database.'},()=>{});

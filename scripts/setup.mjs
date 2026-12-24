@@ -16,7 +16,7 @@ try{
  const directory=process.env.DATA_DIR||env.match(/^DATA_DIR=(.+)$/m)?.[1]||'./data';store=await openManagedStore({...configuration({...process.env,DATA_KEY:key}),dataDir:path.resolve(directory)});
  const email=(await rl.question('Administrator email: ')).trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>150)throw new Error('Enter a valid email.');
  const existing=(await store.db.prepare('SELECT id,role FROM users WHERE email=?').get(email));if(existing&&(await rl.question('This account exists. Reset password/MFA and revoke its sessions? Type RESET: '))!=='RESET')throw new Error('Cancelled.');
- const role=(await rl.question('Role (owner/editor) [owner]: ')).trim()||'owner';if(!['owner','editor'].includes(role))throw new Error('Invalid role.');
+ const role=(await rl.question('Role (owner/manager/editor/sales/viewer) [owner]: ')).trim()||'owner';if(!['owner','editor','manager','sales','viewer'].includes(role))throw new Error('Invalid role.');
  if(!(await store.db.prepare("SELECT id FROM users WHERE role='owner' AND active=1").get())&&role!=='owner')throw new Error('The first account must be an owner.');
  if(existing?.role==='owner'&&role!=='owner'&&(await store.db.prepare("SELECT COUNT(*) AS n FROM users WHERE role='owner' AND active=1").get()).n<=1)throw new Error('Create another owner before changing the last owner to editor.');
  const password=await secret('New password (14–128 characters, hidden): ');const confirm=await secret('Confirm password (hidden): ');if(password!==confirm)throw new Error('Passwords differ.');
